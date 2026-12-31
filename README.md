@@ -18,7 +18,7 @@ The app interface is currently in Italian only.
 
 | Device | Supported |
 |---|---|
-| Android 8.0 or later | Yes: [from the phone](#android-from-the-phone) or [from a computer](#android-from-a-computer-with-a-usb-cable) |
+| Android 8.0 or later | Yes: [from the phone](#android-from-the-phone), or from a computer with [Windows](#windows), [macOS](#macos) or [Linux](#linux) |
 | iPhone and iPad | [No](#iphone-and-ipad) |
 
 ### Android: from the phone
@@ -26,46 +26,98 @@ The app interface is currently in Italian only.
 1. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and open it. If Android asks, allow your browser to install apps.
 2. [Turn on the protection](#turn-on-the-protection).
 
-Google Play Protect may stop the installation. It [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. detoxZ needs that service to recognise Shorts. If this happens, install it from a computer. Please keep Play Protect on: it also protects you from apps that really are harmful.
+Google Play Protect may stop the installation. It [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. detoxZ needs that service to recognise Shorts. If this happens, [install it from a computer](#android-from-a-computer-with-a-usb-cable). Please keep Play Protect on: it also protects you from apps that really are harmful.
 
 ### Android: from a computer, with a USB cable
 
-Works from Windows, macOS and Linux. Tested on a Motorola with Android 15 where the installation from the phone was blocked. Menu names vary slightly between brands.
+First [prepare the phone](#prepare-the-phone), then follow the steps for your computer: [Windows](#windows), [macOS](#macos) or [Linux](#linux).
 
-**1. Prepare the phone**
+#### Prepare the phone
+
+Menu names vary slightly between brands.
 
 1. Open Settings → About phone and tap **Build number** 7 times, until Android says you are a developer. On Xiaomi phones, tap **MIUI version** or **OS version** instead.
 2. Find **Developer options** in Settings (often under System) and turn on **USB debugging**. On Xiaomi phones, also turn on **Install via USB**.
 
-**2. Prepare the computer**
+#### Windows
 
-1. Download [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) from Google and extract the archive. It contains `adb`.
-2. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and move it into the extracted `platform-tools` folder.
-3. Open a terminal in that folder. On Windows, open the folder in File Explorer, type `powershell` in the address bar and press Enter.
+1. Download [Platform-Tools for Windows](https://dl.google.com/android/repository/platform-tools-latest-windows.zip) from Google. Right-click the file and choose **Extract All**.
+2. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and move it into the extracted `platform-tools` folder, next to `adb.exe`.
+3. In that folder, click the File Explorer address bar, type `powershell` and press Enter.
+4. Connect the phone with a USB data cable and run:
 
-**3. Install**
+   ```powershell
+   .\adb devices
+   ```
 
-1. Connect the phone with a USB cable that supports data, not only charging.
-2. Run this command, then accept the **Allow USB debugging** request on the phone:
+   Accept the **Allow USB debugging** request on the phone. The phone must be listed as `device`. If it is missing, install the [USB driver](https://developer.android.com/studio/run/oem-usb) for your phone brand.
+5. Install the app. It must answer `Success`:
+
+   ```powershell
+   .\adb install -r detoxZ.apk
+   ```
+
+6. [Finish on the phone](#finish-on-the-phone).
+
+#### macOS
+
+1. Download [Platform-Tools for Mac](https://dl.google.com/android/repository/platform-tools-latest-darwin.zip) from Google. Double-click the file to extract it, if your browser has not already done so.
+2. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and move it into the extracted `platform-tools` folder, next to `adb`.
+3. Open **Terminal**, type `cd` followed by a space, drag the `platform-tools` folder onto the window and press Enter.
+4. Connect the phone with a USB data cable and run:
 
    ```bash
    ./adb devices
    ```
 
-   Your phone must be listed as `device`.
-3. Install the app. It must answer `Success`:
+   Accept the **Allow USB debugging** request on the phone. The phone must be listed as `device`.
+5. Install the app. It must answer `Success`:
 
    ```bash
    ./adb install -r detoxZ.apk
    ```
 
-4. [Turn on the protection](#turn-on-the-protection), then turn **USB debugging** off again: detoxZ does not need it.
+6. [Finish on the phone](#finish-on-the-phone).
+
+#### Linux
+
+1. Install `adb` with the command for your distribution:
+
+   ```bash
+   sudo dnf install android-tools   # Fedora
+   sudo apt install adb             # Debian, Ubuntu, Mint
+   sudo pacman -S android-tools     # Arch, Manjaro
+   ```
+
+2. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and open a terminal in the folder where you saved it.
+3. Connect the phone with a USB data cable and run:
+
+   ```bash
+   adb devices
+   ```
+
+   Accept the **Allow USB debugging** request on the phone. The phone must be listed as `device`.
+4. Install the app. It must answer `Success`:
+
+   ```bash
+   adb install -r detoxZ.apk
+   ```
+
+5. [Finish on the phone](#finish-on-the-phone).
+
+#### Finish on the phone
+
+[Turn on the protection](#turn-on-the-protection), then turn **USB debugging** off again: detoxZ does not need it.
+
+#### If something goes wrong
 
 | Problem | What to do |
 |---|---|
-| The phone is not listed | Try another cable or USB port. On Windows you may need the [USB driver](https://developer.android.com/studio/run/oem-usb) for your phone |
+| The phone is not listed | Try another cable or USB port: some cables only charge |
 | `unauthorized` | Unlock the phone and accept the request |
 | `INSTALL_FAILED_USER_RESTRICTED` | On Xiaomi phones, turn on **Install via USB** in Developer options |
+
+The USB installation has been tested from Linux, on a Motorola with Android 15 where the installation from the phone was blocked.
 
 ### Turn on the protection
 
