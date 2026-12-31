@@ -22,6 +22,20 @@ Requires Android 8.0 or later.
 2. Open detoxZ, tap **Attiva la protezione** and turn on **detoxZ Blocco** in the accessibility settings.
 3. If Android says the setting is restricted (Android 13 and later), go to Settings → Apps → detoxZ → ⋮ → **Allow restricted settings**, then repeat step 2. [Google's explanation](https://support.google.com/android/answer/12623953).
 
+### If Play Protect blocks the installation
+
+Google Play Protect [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. detoxZ needs that service to recognise Shorts, so your browser download may be stopped.
+
+You can install it from a computer instead, with [USB debugging](https://developer.android.com/studio/debug/dev-options) enabled and [adb](https://developer.android.com/tools/releases/platform-tools) installed. This worked on a Motorola with Android 15 where the browser install was blocked:
+
+```bash
+adb install -r detoxZ.apk
+```
+
+Please keep Play Protect on: it also protects you from apps that really are harmful.
+
+### Updates
+
 To update, install the new APK over the old one: your settings are kept. Each release also includes a SHA-256 checksum.
 
 ## How it works
@@ -33,6 +47,17 @@ These identifiers can change when YouTube is updated. They are all in [`BlockerC
 ### Privacy
 
 Android warns that an accessibility service can read the screen. detoxZ only looks at element identifiers and at the name of the selected tab. It has no internet permission, and your choices and the daily count stay on the phone.
+
+### Verify the APK
+
+Starting with the release after 0.1.0:
+
+- **VirusTotal**: the release notes link to a public scan by many antivirus engines. An occasional false positive is possible.
+- **Build provenance**: GitHub attests that the APK was built from this repository. Check it with the [GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify detoxZ.apk -R JosephPshine63/detoxZ
+```
 
 ### Known limits
 
