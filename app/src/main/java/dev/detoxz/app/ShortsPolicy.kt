@@ -7,54 +7,62 @@ interface ShortsStore {
     val mode: ShortsMode
     val limit: Int
     val blockSection: Boolean
+    /** Gli Shorts aperti da un link si vedono, seguiti da altri [linkExtra] scorrendo. */
+    val allowLinks: Boolean
+    val linkExtra: Int
     var seenToday: Int
 }
 
 /** Decide se la schermata Shorts va chiusa. Non dipende da Android, quindi si può testare. */
 class ShortsPolicy(private val store: ShortsStore) {
 
-    private var inShorts = false
-    private var denied = false
-    private var lastIndex: Int? = null
+    private class Session(val fromLink: Boolean) {
+        var lastIndex: Int? = null
+        var extraSeen = 0
+        var denied = false
+    }
+
+    private var current: Session? = null
 
     /** La scheda Shorts si chiude sempre, se l'utente lo ha scelto, senza consumare il limite. */
     val closesSection: Boolean get() = store.blockSection
 
-    /** La schermata Shorts è visibile. Restituisce true se va chiusa. */
-    fun onShortsVisible(): Boolean {
-        if (!inShorts) {
-            inShorts = true
-            view()
-        }
-        return when (store.mode) {
-            ShortsMode.BLOCK -> true
-            ShortsMode.LIMIT -> denied
-            ShortsMode.ALLOW -> false
-        }
+    /** Si apre una nuova schermata Shorts. Ogni link riparte da capo, anche sopra un altro. */
+    fun onShortsEntered(fromLink: Boolean) {
+        current = Session(fromLink && store.allowLinks).also { if (!it.fromLink) view(it) }
     }
 
     /** La lista mostra l'elemento [index]. Tornare a uno Short già visto non conta. */
     fun onPage(index: Int) {
-        if (!inShorts || index < 0) return
-        val last = lastIndex
-        if (last == null) {
-            lastIndex = index
-            // Il primo elemento è già contato all'ingresso.
-            if (index > 0) view()
-        } else if (index > last) {
-            lastIndex = index
-            view()
+        val session = current ?: return
+        if (index < 0) return
+        val last = session.lastIndex
+        if (last != null && index <= last) return
+        session.lastIndex = index
+        // Il primo elemento è già contato all'ingresso.
+        if (last != null || index > 0) view(session)
+    }
+
+    fun shouldClose(): Boolean {
+        val session = current ?: return false
+        return when (store.mode) {
+            ShortsMode.ALLOW -> false
+            ShortsMode.BLOCK -> !session.fromLink || session.extraSeen > store.linkExtra
+            ShortsMode.LIMIT ->
+                if (session.fromLink) session.extraSeen > store.linkExtra else session.denied
         }
     }
 
     fun onShortsLeft() {
-        inShorts = false
-        denied = false
-        lastIndex = null
+        current = null
     }
 
-    private fun view() {
+    private fun view(session: Session) {
+        if (session.fromLink) {
+            session.extraSeen++
+            return
+        }
         if (store.mode != ShortsMode.LIMIT) return
-        if (store.seenToday >= store.limit) denied = true else store.seenToday++
+        if (store.seenToday >= store.limit) session.denied = true else store.seenToday++
     }
 }

@@ -9,6 +9,7 @@
     <string name="hero_off">Protezione spenta</string>
     <string name="hero_block">Shorts bloccati</string>
     <string name="hero_block_detail">Il resto di YouTube funziona come sempre.</string>
+    <string name="hero_block_links_detail">Restano visibili solo quelli aperti da un link.</string>
     <string name="hero_allow">Shorts aperti</string>
     <string name="hero_allow_detail">Nessun limite attivo.</string>
     <string name="hero_allow_section_detail">È chiusa solo la scheda Shorts.</string>
@@ -36,7 +37,15 @@
     <string name="section_detail">Chiude sempre la scheda in basso. Gli Shorts aperti da altri punti seguono la scelta qui sopra.</string>
     <string name="section_included">Già compresa in «Blocca».</string>
     <string name="friends_title">Shorts degli amici</string>
-    <string name="friends_detail">Lascia vedere quelli aperti da un link.</string>
+    <string name="friends_detail">Quello aperto da un link si vede sempre, senza consumare il limite. Scorrendo ne vedi ancora:</string>
+    <string name="friends_included">Già compresi in «Consenti».</string>
+    <string name="friends_extra_none">nessun altro</string>
+    <plurals name="friends_extra">
+        <item quantity="one">%d altro</item>
+        <item quantity="other">altri %d</item>
+    </plurals>
+    <string name="friends_less">Diminuisci gli Shorts dopo il link</string>
+    <string name="friends_more">Aumenta gli Shorts dopo il link</string>
     <string name="instagram_reels">Instagram Reels</string>
     <string name="instagram_detail">Le stesse scelte, anche per i Reels.</string>
     <string name="privacy">detoxZ riconosce la schermata e la scheda Shorts. Non salva e non invia nulla di ciò che vedi. Le tue scelte restano sul telefono.</string>

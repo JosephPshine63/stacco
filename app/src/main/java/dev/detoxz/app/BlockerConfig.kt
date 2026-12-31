@@ -49,8 +49,8 @@ object BlockerConfig {
     /** Attesa tra un evento e il controllo dello schermo: raggruppa gli eventi ravvicinati. */
     const val CHECK_DELAY_MS = 100L
 
-    /** Seconda lettura prima di chiudere la sezione: la freccia può comparire in ritardo. */
-    const val SECTION_CONFIRM_MS = 300L
+    /** Seconda lettura prima di decidere: la freccia di un link può comparire in ritardo. */
+    const val ENTRY_CONFIRM_MS = 300L
 
     /** Pausa dopo un "Indietro", per lasciare chiudere la schermata prima di ricontrollare. */
     const val BACK_DEBOUNCE_MS = 1000L

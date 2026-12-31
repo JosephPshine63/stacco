@@ -40,6 +40,8 @@ class MainActivity : ComponentActivity() {
                     onModeChange = { settings.mode = it; refresh() },
                     onLimitChange = { settings.limit = it; refresh() },
                     onSectionChange = { settings.blockSection = it; refresh() },
+                    onLinksChange = { settings.allowLinks = it; refresh() },
+                    onLinkExtraChange = { settings.linkExtra = it; refresh() },
                 )
             }
         }
@@ -62,6 +64,8 @@ class MainActivity : ComponentActivity() {
             limit = settings.limit,
             seenToday = settings.seenToday,
             blockSection = settings.blockSection,
+            allowLinks = settings.allowLinks,
+            linkExtra = settings.linkExtra,
         )
     }
 

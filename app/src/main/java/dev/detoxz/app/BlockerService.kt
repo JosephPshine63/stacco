@@ -16,7 +16,8 @@ class BlockerService : AccessibilityService() {
     private var checkPending = false
     private lateinit var policy: ShortsPolicy
     private val pageTracker = PageTracker()
-    private var sectionSeen = false
+    private var candidate: Screen? = null
+    private var confirmed: Screen? = null
 
     private val check = Runnable {
         checkPending = false
@@ -57,10 +58,23 @@ class BlockerService : AccessibilityService() {
         handler.postDelayed(check, delayMs)
     }
 
+    /** Da dove si è arrivati agli Shorts. */
+    private enum class Entry { TAB, LINK, OTHER }
+
+    /** Una schermata Shorts, riconosciuta dal nodo del marcatore, e il suo ingresso. */
+    private data class Screen(val id: Int, val entry: Entry)
+
+    private fun findMarker(root: AccessibilityNodeInfo, target: BlockerConfig.Target): AccessibilityNodeInfo? =
+        target.fullMarkerIds.firstNotNullOfOrNull { id ->
+            root.findAccessibilityNodeInfosByViewId(id).firstOrNull { it.isVisibleToUser }
+        }
+
     private fun countPages(root: AccessibilityNodeInfo) {
         val target = BlockerConfig.forPackage(root.packageName) ?: return
         val pageId = target.fullPageId ?: return
-        if (isBlockedSection(root, target)) return
+        // Prima che l'ingresso sia deciso non si conta: potrebbe essere un altro link.
+        val screen = confirmed ?: return
+        if (findMarker(root, target)?.hashCode() != screen.id) return
         val pages = root.findAccessibilityNodeInfosByViewId(pageId)
             .filter { it.isVisibleToUser }
             .map { PageTracker.Page(it.hashCode(), Rect().also(it::getBoundsInScreen).top) }
@@ -74,44 +88,66 @@ class BlockerService : AccessibilityService() {
         val root = rootInActiveWindow ?: return
         val target = BlockerConfig.blockedTargets
             .firstOrNull { it.packageName == root.packageName?.toString() } ?: return
-        val marker = target.fullMarkerIds.firstOrNull { id ->
-            root.findAccessibilityNodeInfosByViewId(id).any { it.isVisibleToUser }
-        }
+        val marker = findMarker(root, target)
         if (marker == null) {
-            sectionSeen = false
             leaveShorts()
             return
         }
-        if (isBlockedSection(root, target)) {
+        if (!confirmScreen(marker.hashCode(), entryOf(root, target))) return
+
+        if (confirmed?.entry == Entry.TAB && policy.closesSection) {
             leaveShorts()
-            if (sectionSeen) {
-                sectionSeen = false
-                goBack("sezione")
-            } else {
-                sectionSeen = true
-                scheduleCheck(BlockerConfig.SECTION_CONFIRM_MS)
-            }
+            goBack("sezione")
             return
         }
-        sectionSeen = false
         countPages(root)
-        if (policy.onShortsVisible()) goBack(marker.substringAfterLast('/'))
+        if (policy.shouldClose()) goBack("scelta")
+    }
+
+    /** Restituisce true quando l'ingresso è certo. Un link lo è subito, il resto alla seconda lettura. */
+    private fun confirmScreen(id: Int, entry: Entry?): Boolean {
+        val now = confirmed
+        // Commenti e pannelli possono coprire le barre: sulla stessa schermata l'ingresso resta quello.
+        if (now != null && now.id == id && (entry == null || entry == now.entry)) {
+            candidate = null
+            return true
+        }
+        val screen = Screen(id, entry ?: Entry.OTHER)
+        if (screen.entry != Entry.LINK && screen != candidate) {
+            candidate = screen
+            scheduleCheck(BlockerConfig.ENTRY_CONFIRM_MS)
+            return false
+        }
+        candidate = null
+        confirmed = screen
+        Log.i(TAG, "INGRESSO ${screen.entry} schermata=${screen.id}")
+        pageTracker.reset()
+        if (screen.entry != Entry.TAB || !policy.closesSection) {
+            policy.onShortsEntered(fromLink = screen.entry == Entry.LINK)
+        }
+        return true
     }
 
     private fun leaveShorts() {
+        candidate = null
+        confirmed = null
         policy.onShortsLeft()
         pageTracker.reset()
     }
 
-    /** Anche un link apre la scheda Shorts, ma con la freccia "indietro" in alto: quello non si chiude. */
-    private fun isBlockedSection(root: AccessibilityNodeInfo, target: BlockerConfig.Target): Boolean {
-        if (!policy.closesSection) return false
-        val barId = target.fullTabBarId ?: return false
-        val tab = target.sectionTab ?: return false
-        val toolbarId = target.fullToolbarId ?: return false
-        if (root.findAccessibilityNodeInfosByViewId(barId).none { hasSelectedTab(it, tab, 0) }) return false
+    /** Anche un link apre la scheda Shorts, ma con la freccia "indietro" in alto. Null se non si capisce. */
+    private fun entryOf(root: AccessibilityNodeInfo, target: BlockerConfig.Target): Entry? {
+        val barId = target.fullTabBarId ?: return null
+        val tab = target.sectionTab ?: return null
+        val toolbarId = target.fullToolbarId ?: return null
+        val bars = root.findAccessibilityNodeInfosByViewId(barId).filter { it.isVisibleToUser }
         val toolbars = root.findAccessibilityNodeInfosByViewId(toolbarId).filter { it.isVisibleToUser }
-        return toolbars.isNotEmpty() && toolbars.none(::hasBackArrow)
+        return when {
+            bars.isEmpty() || toolbars.isEmpty() -> null
+            bars.none { hasSelectedTab(it, tab, 0) } -> Entry.OTHER
+            toolbars.any(::hasBackArrow) -> Entry.LINK
+            else -> Entry.TAB
+        }
     }
 
     private fun hasBackArrow(toolbar: AccessibilityNodeInfo): Boolean =

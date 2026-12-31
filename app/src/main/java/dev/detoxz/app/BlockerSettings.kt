@@ -22,6 +22,14 @@ class BlockerSettings(context: Context) : ShortsStore {
         get() = prefs.getBoolean(SECTION, false)
         set(value) = prefs.edit { putBoolean(SECTION, value) }
 
+    override var allowLinks: Boolean
+        get() = prefs.getBoolean(LINKS, true)
+        set(value) = prefs.edit { putBoolean(LINKS, value) }
+
+    override var linkExtra: Int
+        get() = prefs.getInt(LINK_EXTRA, DEFAULT_LINK_EXTRA)
+        set(value) = prefs.edit { putInt(LINK_EXTRA, value.coerceIn(LINK_EXTRA_RANGE)) }
+
     /** Riparte da zero ogni giorno. */
     override var seenToday: Int
         get() = if (prefs.getString(DAY, null) == today()) prefs.getInt(SEEN, 0) else 0
@@ -34,7 +42,11 @@ class BlockerSettings(context: Context) : ShortsStore {
 
     companion object {
         val LIMIT_RANGE = 1..50
+        val LINK_EXTRA_RANGE = 0..10
         private const val DEFAULT_LIMIT = 3
+        private const val DEFAULT_LINK_EXTRA = 2
+        private const val LINKS = "shorts_allow_links"
+        private const val LINK_EXTRA = "shorts_link_extra"
         private const val MODE = "shorts_mode"
         private const val LIMIT = "shorts_limit"
         private const val SECTION = "shorts_block_section"

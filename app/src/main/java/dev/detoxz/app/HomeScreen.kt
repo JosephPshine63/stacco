@@ -53,6 +53,8 @@ data class HomeState(
     val limit: Int = 3,
     val seenToday: Int = 0,
     val blockSection: Boolean = false,
+    val allowLinks: Boolean = true,
+    val linkExtra: Int = 2,
 ) {
     val remaining: Int get() = (limit - seenToday).coerceAtLeast(0)
 }
@@ -64,6 +66,8 @@ fun HomeScreen(
     onModeChange: (ShortsMode) -> Unit,
     onLimitChange: (Int) -> Unit,
     onSectionChange: (Boolean) -> Unit,
+    onLinksChange: (Boolean) -> Unit,
+    onLinkExtraChange: (Int) -> Unit,
 ) {
     Scaffold { insets ->
         Column(
@@ -77,11 +81,13 @@ fun HomeScreen(
             Hero(state, onOpenAccessibility)
             SectionTitle(R.string.youtube_shorts)
             ModeList(state, onModeChange, onLimitChange)
-            Panel { SectionRow(state, onSectionChange) }
+            Panel {
+                LinksRow(state, onLinksChange, onLinkExtraChange)
+                RowDivider()
+                SectionRow(state, onSectionChange)
+            }
             SectionTitle(R.string.soon_title)
             Panel {
-                PendingRow(R.string.friends_title, R.string.friends_detail)
-                RowDivider()
                 PendingRow(R.string.instagram_reels, R.string.instagram_detail)
             }
             Text(
@@ -155,7 +161,9 @@ private fun Hero(state: HomeState, onEnable: () -> Unit) {
         Text(
             when {
                 !state.serviceOn -> stringResource(R.string.status_off_detail)
-                state.mode == ShortsMode.BLOCK -> stringResource(R.string.hero_block_detail)
+                state.mode == ShortsMode.BLOCK -> stringResource(
+                    if (state.allowLinks) R.string.hero_block_links_detail else R.string.hero_block_detail,
+                )
                 state.mode == ShortsMode.ALLOW -> stringResource(
                     if (state.blockSection) R.string.hero_allow_section_detail else R.string.hero_allow_detail,
                 )
@@ -221,7 +229,16 @@ private fun ModeList(
         ModeRow(state.mode, ShortsMode.BLOCK, R.string.mode_block, R.string.mode_block_detail, onModeChange)
         RowDivider()
         ModeRow(state.mode, ShortsMode.LIMIT, R.string.mode_limit, R.string.mode_limit_detail, onModeChange)
-        AnimatedVisibility(state.mode == ShortsMode.LIMIT) { LimitStepper(state.limit, onLimitChange) }
+        AnimatedVisibility(state.mode == ShortsMode.LIMIT) { 
+            Stepper(
+                value = state.limit,
+                range = BlockerSettings.LIMIT_RANGE,
+                label = pluralStringResource(R.plurals.per_day, state.limit, state.limit),
+                less = R.string.limit_less,
+                more = R.string.limit_more,
+                onChange = onLimitChange,
+            )
+        }
         RowDivider()
         ModeRow(state.mode, ShortsMode.ALLOW, R.string.mode_allow, R.string.mode_allow_detail, onModeChange)
     }
@@ -252,41 +269,80 @@ private fun ModeRow(
 @Composable
 private fun SectionRow(state: HomeState, onChange: (Boolean) -> Unit) {
     val included = state.mode == ShortsMode.BLOCK
-    val checked = included || state.blockSection
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(checked, enabled = !included, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TitleAndDetail(
-            R.string.section_title,
-            if (included) R.string.section_included else R.string.section_detail,
-            Modifier.weight(1f),
+    SwitchRow(
+        title = R.string.section_title,
+        detail = if (included) R.string.section_included else R.string.section_detail,
+        checked = included || state.blockSection,
+        enabled = !included,
+        onChange = onChange,
+    )
+}
+
+/** Con "Consenti" si vedono già tutti: l'interruttore lo mostra e non si può cambiare. */
+@Composable
+private fun LinksRow(state: HomeState, onChange: (Boolean) -> Unit, onExtraChange: (Int) -> Unit) {
+    val included = state.mode == ShortsMode.ALLOW
+    SwitchRow(
+        title = R.string.friends_title,
+        detail = if (included) R.string.friends_included else R.string.friends_detail,
+        checked = included || state.allowLinks,
+        enabled = !included,
+        onChange = onChange,
+    )
+    AnimatedVisibility(!included && state.allowLinks) {
+        Stepper(
+            value = state.linkExtra,
+            range = BlockerSettings.LINK_EXTRA_RANGE,
+            label = if (state.linkExtra == 0) {
+                stringResource(R.string.friends_extra_none)
+            } else {
+                pluralStringResource(R.plurals.friends_extra, state.linkExtra, state.linkExtra)
+            },
+            less = R.string.friends_less,
+            more = R.string.friends_more,
+            onChange = onExtraChange,
         )
-        Switch(checked, onCheckedChange = null, enabled = !included)
     }
 }
 
 @Composable
-private fun LimitStepper(limit: Int, onChange: (Int) -> Unit) {
+private fun SwitchRow(
+    title: Int,
+    detail: Int,
+    checked: Boolean,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TitleAndDetail(title, detail, Modifier.weight(1f))
+        Switch(checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+@Composable
+private fun Stepper(
+    value: Int,
+    range: IntRange,
+    label: String,
+    less: Int,
+    more: Int,
+    onChange: (Int) -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StepButton("−", R.string.limit_less, limit > BlockerSettings.LIMIT_RANGE.first) {
-            onChange(limit - 1)
-        }
-        Text(
-            pluralStringResource(R.plurals.per_day, limit, limit),
-            style = MaterialTheme.typography.titleLarge,
-        )
-        StepButton("+", R.string.limit_more, limit < BlockerSettings.LIMIT_RANGE.last) {
-            onChange(limit + 1)
-        }
+        StepButton("−", less, value > range.first) { onChange(value - 1) }
+        Text(label, style = MaterialTheme.typography.titleLarge)
+        StepButton("+", more, value < range.last) { onChange(value + 1) }
     }
 }
 
