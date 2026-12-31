@@ -1,5 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Detoxz</string>
-    <string name="open_accessibility">Apri impostazioni di accessibilità</string>
+    <string name="app_name">detoxZ</string>
+    <string name="blocker_label">detoxZ Blocco</string>
+    <string name="blocker_description">Riconosce la schermata Shorts di YouTube e torna indietro. Controlla solo gli identificativi degli elementi a schermo: non legge, salva o invia testi.</string>
+    <string name="status_on">Protezione attiva</string>
+    <string name="status_off_detail">Attiva «detoxZ Blocco» nelle impostazioni di accessibilità, senza la scorciatoia.</string>
+    <string name="status_enable">Attiva la protezione</string>
+    <string name="hero_off">Protezione spenta</string>
+    <string name="hero_block">Shorts bloccati</string>
+    <string name="hero_block_detail">Il resto di YouTube funziona come sempre.</string>
+    <string name="hero_allow">Shorts aperti</string>
+    <string name="hero_allow_detail">Nessun limite attivo.</string>
+    <string name="hero_done_detail">Per oggi basta così. Si riparte a mezzanotte.</string>
+    <plurals name="remaining">
+        <item quantity="one">rimasto oggi</item>
+        <item quantity="other">rimasti oggi</item>
+    </plurals>
+    <string name="seen_today">Visti oggi: %1$d di %2$d</string>
+    <string name="youtube_shorts">YouTube Shorts</string>
+    <string name="mode_block">Blocca</string>
+    <string name="mode_block_detail">Si chiudono appena si aprono.</string>
+    <string name="mode_limit">Limita</string>
+    <string name="mode_limit_detail">Ne vedi alcuni al giorno, poi si bloccano.</string>
+    <string name="mode_allow">Consenti</string>
+    <string name="mode_allow_detail">Restano visibili, senza limiti.</string>
+    <plurals name="per_day">
+        <item quantity="one">%d al giorno</item>
+        <item quantity="other">%d al giorno</item>
+    </plurals>
+    <string name="limit_less">Diminuisci il limite</string>
+    <string name="limit_more">Aumenta il limite</string>
+    <string name="soon_title">In arrivo</string>
+    <string name="section_title">Blocca la sezione Shorts</string>
+    <string name="section_detail">Chiude sempre la scheda Shorts, anche con un limite attivo.</string>
+    <string name="friends_title">Shorts degli amici</string>
+    <string name="friends_detail">Lascia vedere quelli aperti da un link.</string>
+    <string name="instagram_reels">Instagram Reels</string>
+    <string name="instagram_detail">Le stesse scelte, anche per i Reels.</string>
+    <string name="privacy">detoxZ riconosce la schermata Shorts, non legge testi e non invia nulla. Le tue scelte restano sul telefono.</string>
 </resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Anello a tre tratti, come quello della schermata principale, con una Z al centro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M57.8,32.3 A22,22 0 0 1 74.7,61.5 M70.9,68.1 A22,22 0 0 1 37.1,68.1 M33.3,61.5 A22,22 0 0 1 50.2,32.3"
+        android:strokeWidth="5"
+        android:strokeColor="#FFB38A"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M47,46 L61,46 L47,62 L61,62"
+        android:strokeWidth="5"
+        android:strokeColor="#E6EDEB"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

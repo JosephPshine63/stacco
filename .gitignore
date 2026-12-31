@@ -17,7 +17,7 @@ local.properties
 keystore.properties
 
 # Catture e log: contengono testi visti a schermo
-probe/
+/probe/
 *.log
 
 .DS_Store
