@@ -16,23 +16,67 @@ The app interface is currently in Italian only.
 
 ## Install
 
-Requires Android 8.0 or later.
+| Device | Supported |
+|---|---|
+| Android 8.0 or later | Yes: [from the phone](#android-from-the-phone) or [from a computer](#android-from-a-computer-with-a-usb-cable) |
+| iPhone and iPad | [No](#iphone-and-ipad) |
 
-1. On your phone, download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and open it. If Android asks, allow your browser to install apps.
-2. Open detoxZ, tap **Attiva la protezione** and turn on **detoxZ Blocco** in the accessibility settings.
-3. If Android says the setting is restricted (Android 13 and later), go to Settings → Apps → detoxZ → ⋮ → **Allow restricted settings**, then repeat step 2. [Google's explanation](https://support.google.com/android/answer/12623953).
+### Android: from the phone
 
-### If Play Protect blocks the installation
+1. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and open it. If Android asks, allow your browser to install apps.
+2. [Turn on the protection](#turn-on-the-protection).
 
-Google Play Protect [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. detoxZ needs that service to recognise Shorts, so your browser download may be stopped.
+Google Play Protect may stop the installation. It [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. detoxZ needs that service to recognise Shorts. If this happens, install it from a computer. Please keep Play Protect on: it also protects you from apps that really are harmful.
 
-You can install it from a computer instead, with [USB debugging](https://developer.android.com/studio/debug/dev-options) enabled and [adb](https://developer.android.com/tools/releases/platform-tools) installed. This worked on a Motorola with Android 15 where the browser install was blocked:
+### Android: from a computer, with a USB cable
 
-```bash
-adb install -r detoxZ.apk
-```
+Works from Windows, macOS and Linux. Tested on a Motorola with Android 15 where the installation from the phone was blocked. Menu names vary slightly between brands.
 
-Please keep Play Protect on: it also protects you from apps that really are harmful.
+**1. Prepare the phone**
+
+1. Open Settings → About phone and tap **Build number** 7 times, until Android says you are a developer. On Xiaomi phones, tap **MIUI version** or **OS version** instead.
+2. Find **Developer options** in Settings (often under System) and turn on **USB debugging**. On Xiaomi phones, also turn on **Install via USB**.
+
+**2. Prepare the computer**
+
+1. Download [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) from Google and extract the archive. It contains `adb`.
+2. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and move it into the extracted `platform-tools` folder.
+3. Open a terminal in that folder. On Windows, open the folder in File Explorer, type `powershell` in the address bar and press Enter.
+
+**3. Install**
+
+1. Connect the phone with a USB cable that supports data, not only charging.
+2. Run this command, then accept the **Allow USB debugging** request on the phone:
+
+   ```bash
+   ./adb devices
+   ```
+
+   Your phone must be listed as `device`.
+3. Install the app. It must answer `Success`:
+
+   ```bash
+   ./adb install -r detoxZ.apk
+   ```
+
+4. [Turn on the protection](#turn-on-the-protection), then turn **USB debugging** off again: detoxZ does not need it.
+
+| Problem | What to do |
+|---|---|
+| The phone is not listed | Try another cable or USB port. On Windows you may need the [USB driver](https://developer.android.com/studio/run/oem-usb) for your phone |
+| `unauthorized` | Unlock the phone and accept the request |
+| `INSTALL_FAILED_USER_RESTRICTED` | On Xiaomi phones, turn on **Install via USB** in Developer options |
+
+### Turn on the protection
+
+1. Open detoxZ, tap **Attiva la protezione** and turn on **detoxZ Blocco** in the accessibility settings.
+2. If Android says the setting is restricted (Android 13 and later), go to Settings → Apps → detoxZ → ⋮ → **Allow restricted settings**, then repeat step 1. [Google's explanation](https://support.google.com/android/answer/12623953).
+
+### iPhone and iPad
+
+detoxZ cannot be installed on iPhone or iPad, not even from a computer with a cable. It is an Android app, and iOS does not let an app recognise what is on screen in another app and go back for you, which is how detoxZ works.
+
+The closest built-in option is Settings → Screen Time → App Limits. It limits the whole YouTube app, not only Shorts.
 
 ### Updates
 
