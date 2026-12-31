@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">detoxZ</string>
-    <string name="blocker_label">detoxZ Blocker</string>
+    <string name="app_name" translatable="false">Stacco</string>
+    <string name="blocker_label">Stacco Blocker</string>
     <string name="blocker_description">Recognises YouTube Shorts and Instagram Reels and goes back. It checks the identifiers of the on-screen elements and which tab is selected: it does not save or send anything you see.</string>
     <string name="status_on">Protection on</string>
-    <string name="status_off_detail">Turn on “detoxZ Blocker” in the accessibility settings, without the shortcut.</string>
+    <string name="status_off_detail">Turn on “Stacco Blocker” in the accessibility settings, without the shortcut.</string>
     <string name="status_enable">Turn on protection</string>
     <string name="hero_off">Protection off</string>
     <string name="hero_block">%1$s blocked</string>
@@ -62,5 +62,5 @@
     <string name="pause_question_reels">Why did you open Reels?</string>
     <string name="pause_hint">Take a moment to think about it. The video starts when the countdown ends.</string>
     <string name="pause_exit">Leave</string>
-    <string name="privacy">detoxZ recognises the Shorts and Reels screens and tabs. It does not save or send anything you see. Your choices stay on your phone.</string>
+    <string name="privacy">Stacco recognises the Shorts and Reels screens and tabs. It does not save or send anything you see. Your choices stay on your phone.</string>
 </resources>

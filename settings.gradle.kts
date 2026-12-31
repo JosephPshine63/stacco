@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "detoxz"
+rootProject.name = "stacco"
 include(":app")

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fa analizzare un file da VirusTotal e scrive il risultato in Markdown su stdout.
-# Uso: VT_API_KEY=... virustotal.sh detoxZ.apk
+# Uso: VT_API_KEY=... virustotal.sh stacco.apk
 set -euo pipefail
 
 file=$1

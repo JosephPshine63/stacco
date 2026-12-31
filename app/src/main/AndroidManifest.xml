@@ -22,7 +22,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Attività separata dalle altre: chiudendola si torna al video, non a detoxZ. -->
+        <!-- Attività separata dalle altre: chiudendola si torna al video, non a Stacco. -->
         <activity
             android:name=".PauseActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"

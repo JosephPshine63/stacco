@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- La forma "many" in italiano serve solo dai milioni in su: qui non capita mai. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingQuantity">
-    <string name="blocker_label">detoxZ Blocco</string>
+    <string name="blocker_label">Stacco Blocco</string>
     <string name="blocker_description">Riconosce gli Shorts di YouTube e i Reels di Instagram e torna indietro. Controlla gli identificativi degli elementi a schermo e quale scheda è selezionata: non salva e non invia nulla di ciò che vedi.</string>
     <string name="status_on">Protezione attiva</string>
-    <string name="status_off_detail">Attiva «detoxZ Blocco» nelle impostazioni di accessibilità, senza la scorciatoia.</string>
+    <string name="status_off_detail">Attiva «Stacco Blocco» nelle impostazioni di accessibilità, senza la scorciatoia.</string>
     <string name="status_enable">Attiva la protezione</string>
     <string name="hero_off">Protezione spenta</string>
     <string name="hero_block">%1$s bloccati</string>
@@ -58,5 +58,5 @@
     <string name="pause_question_reels">Perché hai aperto i Reels?</string>
     <string name="pause_hint">Prenditi un momento per pensarci. Il video parte alla fine del conto alla rovescia.</string>
     <string name="pause_exit">Esci</string>
-    <string name="privacy">detoxZ riconosce le schermate e le schede Shorts e Reels. Non salva e non invia nulla di ciò che vedi. Le tue scelte restano sul telefono.</string>
+    <string name="privacy">Stacco riconosce le schermate e le schede Shorts e Reels. Non salva e non invia nulla di ciò che vedi. Le tue scelte restano sul telefono.</string>
 </resources>

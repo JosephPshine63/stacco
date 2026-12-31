@@ -1,8 +1,8 @@
-# detoxZ
+# Stacco
 
 Android app that blocks YouTube Shorts and Instagram Reels, and leaves the rest of both apps alone.
 
-[**Download the latest APK**](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) · [All releases](https://github.com/JosephPshine63/detoxZ/releases)
+[**Download the latest APK**](https://github.com/JosephPshine63/stacco/releases/latest/download/stacco.apk) · [All releases](https://github.com/JosephPshine63/stacco/releases)
 
 The app is available in English and Italian. It follows the language of your phone.
 
@@ -26,10 +26,10 @@ YouTube and Instagram have separate settings and separate daily counts.
 
 ### Android: from the phone
 
-1. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and open it. If Android asks, allow your browser to install apps.
+1. Download [`stacco.apk`](https://github.com/JosephPshine63/stacco/releases/latest/download/stacco.apk) and open it. If Android asks, allow your browser to install apps.
 2. [Turn on the protection](#turn-on-the-protection).
 
-Google Play Protect may stop the installation. It [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. detoxZ needs that service to recognise Shorts and Reels. If this happens, [install it from a computer](#android-from-a-computer-with-a-usb-cable). Please keep Play Protect on: it also protects you from apps that really are harmful.
+Google Play Protect may stop the installation. It [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. Stacco needs that service to recognise Shorts and Reels. If this happens, [install it from a computer](#android-from-a-computer-with-a-usb-cable). Please keep Play Protect on: it also protects you from apps that really are harmful.
 
 ### Android: from a computer, with a USB cable
 
@@ -45,7 +45,7 @@ Menu names vary slightly between brands.
 #### Windows
 
 1. Download [Platform-Tools for Windows](https://dl.google.com/android/repository/platform-tools-latest-windows.zip) from Google. Right-click the file and choose **Extract All**.
-2. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and move it into the extracted `platform-tools` folder, next to `adb.exe`.
+2. Download [`stacco.apk`](https://github.com/JosephPshine63/stacco/releases/latest/download/stacco.apk) and move it into the extracted `platform-tools` folder, next to `adb.exe`.
 3. In that folder, click the File Explorer address bar, type `powershell` and press Enter.
 4. Connect the phone with a USB data cable and run:
 
@@ -57,7 +57,7 @@ Menu names vary slightly between brands.
 5. Install the app. It must answer `Success`:
 
    ```powershell
-   .\adb install -r detoxZ.apk
+   .\adb install -r stacco.apk
    ```
 
 6. [Finish on the phone](#finish-on-the-phone).
@@ -65,7 +65,7 @@ Menu names vary slightly between brands.
 #### macOS
 
 1. Download [Platform-Tools for Mac](https://dl.google.com/android/repository/platform-tools-latest-darwin.zip) from Google. Double-click the file to extract it, if your browser has not already done so.
-2. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and move it into the extracted `platform-tools` folder, next to `adb`.
+2. Download [`stacco.apk`](https://github.com/JosephPshine63/stacco/releases/latest/download/stacco.apk) and move it into the extracted `platform-tools` folder, next to `adb`.
 3. Open **Terminal**, type `cd` followed by a space, drag the `platform-tools` folder onto the window and press Enter.
 4. Connect the phone with a USB data cable and run:
 
@@ -77,7 +77,7 @@ Menu names vary slightly between brands.
 5. Install the app. It must answer `Success`:
 
    ```bash
-   ./adb install -r detoxZ.apk
+   ./adb install -r stacco.apk
    ```
 
 6. [Finish on the phone](#finish-on-the-phone).
@@ -92,7 +92,7 @@ Menu names vary slightly between brands.
    sudo pacman -S android-tools     # Arch, Manjaro
    ```
 
-2. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and open a terminal in the folder where you saved it.
+2. Download [`stacco.apk`](https://github.com/JosephPshine63/stacco/releases/latest/download/stacco.apk) and open a terminal in the folder where you saved it.
 3. Connect the phone with a USB data cable and run:
 
    ```bash
@@ -103,14 +103,14 @@ Menu names vary slightly between brands.
 4. Install the app. It must answer `Success`:
 
    ```bash
-   adb install -r detoxZ.apk
+   adb install -r stacco.apk
    ```
 
 5. [Finish on the phone](#finish-on-the-phone).
 
 #### Finish on the phone
 
-[Turn on the protection](#turn-on-the-protection), then turn **USB debugging** off again: detoxZ does not need it.
+[Turn on the protection](#turn-on-the-protection), then turn **USB debugging** off again: Stacco does not need it.
 
 #### If something goes wrong
 
@@ -124,12 +124,12 @@ The USB installation has been tested from Linux, on a Motorola with Android 15 w
 
 ### Turn on the protection
 
-1. Open detoxZ, tap **Turn on protection** and turn on **detoxZ Blocker** in the accessibility settings.
-2. If Android says the setting is restricted (Android 13 and later), go to Settings → Apps → detoxZ → ⋮ → **Allow restricted settings**, then repeat step 1. [Google's explanation](https://support.google.com/android/answer/12623953).
+1. Open Stacco, tap **Turn on protection** and turn on **Stacco Blocker** in the accessibility settings.
+2. If Android says the setting is restricted (Android 13 and later), go to Settings → Apps → Stacco → ⋮ → **Allow restricted settings**, then repeat step 1. [Google's explanation](https://support.google.com/android/answer/12623953).
 
 ### iPhone and iPad
 
-detoxZ cannot be installed on iPhone or iPad, not even from a computer with a cable. It is an Android app, and iOS does not let an app recognise what is on screen in another app and go back for you, which is how detoxZ works.
+Stacco cannot be installed on iPhone or iPad, not even from a computer with a cable. It is an Android app, and iOS does not let an app recognise what is on screen in another app and go back for you, which is how Stacco works.
 
 The closest built-in option is Settings → Screen Time → App Limits. It limits the whole YouTube or Instagram app, not only Shorts or Reels.
 
@@ -139,13 +139,13 @@ To update, install the new APK over the old one: your settings are kept. Each re
 
 ## How it works
 
-detoxZ is an accessibility service limited to the YouTube and Instagram apps. It recognises the Shorts and Reels players from the identifiers of the on-screen elements and presses Back for you. It does not modify either app.
+Stacco is an accessibility service limited to the YouTube and Instagram apps. It recognises the Shorts and Reels players from the identifiers of the on-screen elements and presses Back for you. It does not modify either app.
 
 These identifiers can change when the apps are updated. They are all in [`BlockerConfig.kt`](app/src/main/java/dev/detoxz/app/BlockerConfig.kt). Last checked with YouTube 21.51.370 and Instagram 461 on Android 15, in Italian.
 
 ### Privacy
 
-Android warns that an accessibility service can read the screen. detoxZ only looks at element identifiers and at which tab is selected. It has no internet permission, and your choices and the daily count stay on the phone.
+Android warns that an accessibility service can read the screen. Stacco only looks at element identifiers and at which tab is selected. It has no internet permission, and your choices and the daily count stay on the phone.
 
 ### Verify the APK
 
@@ -155,12 +155,12 @@ Starting with the release after 0.1.0:
 - **Build provenance**: GitHub attests that the APK was built from this repository. Check it with the [GitHub CLI](https://cli.github.com):
 
 ```bash
-gh attestation verify detoxZ.apk -R JosephPshine63/detoxZ
+gh attestation verify stacco.apk -R JosephPshine63/stacco
 ```
 
 ### Known limits
 
-- On YouTube, detoxZ recognises that a Short was opened from a link, not who sent it.
+- On YouTube, Stacco recognises that a Short was opened from a link, not who sent it.
 - On Instagram, only Reels opened from a chat count as sent by a friend.
 - Ads between Shorts are not counted.
 - Shorts playing in YouTube's floating window may not be blocked.
@@ -178,7 +178,7 @@ Every push to `main` and every pull request runs tests, lint and a debug build. 
 
 ## Disclaimer
 
-detoxZ is an independent project, not affiliated with or endorsed by Google, YouTube, Meta or Instagram. Their names are trademarks of their respective owners.
+Stacco is an independent project, not affiliated with or endorsed by Google, YouTube, Meta or Instagram. Their names are trademarks of their respective owners.
 
 It works only on your own phone. It does not download content, remove ads or use private APIs. The terms of service of these platforms may still restrict tools that interfere with their apps: read the [YouTube terms](https://www.youtube.com/terms) and the [Instagram terms](https://help.instagram.com/581066165581870) and decide for yourself. The software is provided without warranty.
 
