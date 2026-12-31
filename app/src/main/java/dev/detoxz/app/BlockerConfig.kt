@@ -58,7 +58,19 @@ object BlockerConfig {
         linkMarkerId = "reply_bar_container",
     )
 
-    val targets: List<Target> = listOf(youtube, instagram)
+    // Marcatori ancora da rilevare con la sonda: finché mancano, l'app viene osservata e mai bloccata.
+    val tiktok = Target(
+        packageName = "com.zhiliaoapp.musically",
+        settingsKey = "tiktok",
+        markers = emptyList(),
+    )
+    val facebook = Target(
+        packageName = "com.facebook.katana",
+        settingsKey = "facebook_reels",
+        markers = emptyList(),
+    )
+
+    val targets: List<Target> = listOf(youtube, instagram, tiktok, facebook)
 
     /** App da bloccare: solo quelle con marcatori già validati. */
     val blockedTargets: List<Target> = targets.filter { it.markers.isNotEmpty() }
