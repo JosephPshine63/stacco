@@ -117,4 +117,23 @@ class ShortsPolicyTest {
         policy.onShortsEntered(fromLink = true)
         assertFalse(policy.shouldClose())
     }
+
+    @Test
+    fun `si riprende la schermata solo se il limite non era raggiunto`() {
+        val policy = ShortsPolicy(FakeStore(ShortsMode.LIMIT, limit = 1))
+        assertFalse(policy.canResume)
+        policy.onShortsEntered(fromLink = false)
+        assertTrue(policy.canResume)
+        policy.onPage(1)
+        assertFalse(policy.canResume)
+    }
+
+    @Test
+    fun `rinunciare durante la pausa restituisce il video al limite`() {
+        val store = FakeStore(ShortsMode.LIMIT, seenToday = 1)
+        policy(store).onEntryCancelled()
+        assertEquals(1, store.seenToday)
+        policy(store, fromLink = true).onEntryCancelled()
+        assertEquals(1, store.seenToday)
+    }
 }

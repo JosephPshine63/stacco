@@ -16,7 +16,9 @@ import androidx.compose.runtime.setValue
 
 class MainActivity : ComponentActivity() {
 
-    private lateinit var settings: BlockerSettings
+    private lateinit var allSettings: Map<AppChoice, BlockerSettings>
+    private var app = AppChoice.YOUTUBE
+    private val settings: BlockerSettings get() = allSettings.getValue(app)
     private var state by mutableStateOf(HomeState())
     private val handler = Handler(Looper.getMainLooper())
 
@@ -31,20 +33,29 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        settings = BlockerSettings(this)
+        allSettings = AppChoice.entries.associateWith { BlockerSettings(this, it.target) }
+        savedInstanceState?.getString(APP)?.let { app = AppChoice.valueOf(it) }
         setContent {
             DetoxzTheme {
                 HomeScreen(
                     state = state,
                     onOpenAccessibility = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+                    onAppChange = { app = it; refresh() },
                     onModeChange = { settings.mode = it; refresh() },
                     onLimitChange = { settings.limit = it; refresh() },
                     onSectionChange = { settings.blockSection = it; refresh() },
                     onLinksChange = { settings.allowLinks = it; refresh() },
                     onLinkExtraChange = { settings.linkExtra = it; refresh() },
+                    onPauseChange = { settings.pause = it; refresh() },
+                    onPauseSecondsChange = { settings.pauseSeconds = it; refresh() },
                 )
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(APP, app.name)
     }
 
     override fun onResume() {
@@ -59,6 +70,7 @@ class MainActivity : ComponentActivity() {
 
     private fun refresh() {
         state = HomeState(
+            app = app,
             serviceOn = isBlockerEnabled(),
             mode = settings.mode,
             limit = settings.limit,
@@ -66,6 +78,8 @@ class MainActivity : ComponentActivity() {
             blockSection = settings.blockSection,
             allowLinks = settings.allowLinks,
             linkExtra = settings.linkExtra,
+            pause = settings.pause,
+            pauseSeconds = settings.pauseSeconds,
         )
     }
 
@@ -79,5 +93,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val REFRESH_MS = 1000L
+        const val APP = "app"
     }
 }

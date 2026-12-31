@@ -49,6 +49,11 @@ android {
         }
     }
 
+    // Elenco delle lingue per la scelta "Lingua app" di Android 13 e successivi.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildFeatures {
         compose = true
     }

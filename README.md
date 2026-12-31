@@ -1,18 +1,21 @@
 # detoxZ
 
-Android app that blocks YouTube Shorts and leaves the rest of YouTube alone. Instagram Reels are next.
+Android app that blocks YouTube Shorts and Instagram Reels, and leaves the rest of both apps alone.
 
 [**Download the latest APK**](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) · [All releases](https://github.com/JosephPshine63/detoxZ/releases)
 
-The app interface is currently in Italian only.
+The app is available in English and Italian. It follows the language of your phone.
 
 ## What it does
 
-- **Block** Shorts: they close as soon as they open.
+YouTube and Instagram have separate settings and separate daily counts.
+
+- **Block** Shorts or Reels: they close as soon as they open.
 - **Limit** them: watch N per day, then they are blocked until midnight.
 - **Allow** them, with no limit.
-- **Shorts from friends**: a Short opened from a link stays visible, followed by 2 more (adjustable from 0 to 10). It does not use up the daily limit.
-- **Block the Shorts section**: always closes the Shorts tab, whatever the choice above.
+- **Videos from friends**: a Short opened from a link, or a Reel opened from an Instagram chat, stays visible, followed by 2 more (adjustable from 0 to 10). It does not use up the daily limit.
+- **Block the section**: always closes the Shorts or Reels tab, whatever the choice above.
+- **Pause to reflect**: before a video you are allowed to watch, a page asks why you opened it. It lasts 5 seconds (adjustable from 3 to 10, or off). If you leave, the video does not count towards the limit.
 
 ## Install
 
@@ -26,7 +29,7 @@ The app interface is currently in Italian only.
 1. Download [`detoxZ.apk`](https://github.com/JosephPshine63/detoxZ/releases/latest/download/detoxZ.apk) and open it. If Android asks, allow your browser to install apps.
 2. [Turn on the protection](#turn-on-the-protection).
 
-Google Play Protect may stop the installation. It [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. detoxZ needs that service to recognise Shorts. If this happens, [install it from a computer](#android-from-a-computer-with-a-usb-cable). Please keep Play Protect on: it also protects you from apps that really are harmful.
+Google Play Protect may stop the installation. It [automatically blocks](https://developers.google.com/android/play-protect/warning-dev-guidance) many apps downloaded from the internet that use an accessibility service, because scams often abuse it. detoxZ needs that service to recognise Shorts and Reels. If this happens, [install it from a computer](#android-from-a-computer-with-a-usb-cable). Please keep Play Protect on: it also protects you from apps that really are harmful.
 
 ### Android: from a computer, with a USB cable
 
@@ -121,14 +124,14 @@ The USB installation has been tested from Linux, on a Motorola with Android 15 w
 
 ### Turn on the protection
 
-1. Open detoxZ, tap **Attiva la protezione** and turn on **detoxZ Blocco** in the accessibility settings.
+1. Open detoxZ, tap **Turn on protection** and turn on **detoxZ Blocker** in the accessibility settings.
 2. If Android says the setting is restricted (Android 13 and later), go to Settings → Apps → detoxZ → ⋮ → **Allow restricted settings**, then repeat step 1. [Google's explanation](https://support.google.com/android/answer/12623953).
 
 ### iPhone and iPad
 
 detoxZ cannot be installed on iPhone or iPad, not even from a computer with a cable. It is an Android app, and iOS does not let an app recognise what is on screen in another app and go back for you, which is how detoxZ works.
 
-The closest built-in option is Settings → Screen Time → App Limits. It limits the whole YouTube app, not only Shorts.
+The closest built-in option is Settings → Screen Time → App Limits. It limits the whole YouTube or Instagram app, not only Shorts or Reels.
 
 ### Updates
 
@@ -136,13 +139,13 @@ To update, install the new APK over the old one: your settings are kept. Each re
 
 ## How it works
 
-detoxZ is an accessibility service limited to the YouTube app. It recognises the Shorts player from the identifiers of the on-screen elements and presses Back for you. It does not modify YouTube.
+detoxZ is an accessibility service limited to the YouTube and Instagram apps. It recognises the Shorts and Reels players from the identifiers of the on-screen elements and presses Back for you. It does not modify either app.
 
-These identifiers can change when YouTube is updated. They are all in [`BlockerConfig.kt`](app/src/main/java/dev/detoxz/app/BlockerConfig.kt). Last checked with YouTube 21.51.370 on Android 15, in Italian.
+These identifiers can change when the apps are updated. They are all in [`BlockerConfig.kt`](app/src/main/java/dev/detoxz/app/BlockerConfig.kt). Last checked with YouTube 21.51.370 and Instagram 461 on Android 15, in Italian.
 
 ### Privacy
 
-Android warns that an accessibility service can read the screen. detoxZ only looks at element identifiers and at the name of the selected tab. It has no internet permission, and your choices and the daily count stay on the phone.
+Android warns that an accessibility service can read the screen. detoxZ only looks at element identifiers and at which tab is selected. It has no internet permission, and your choices and the daily count stay on the phone.
 
 ### Verify the APK
 
@@ -157,7 +160,8 @@ gh attestation verify detoxZ.apk -R JosephPshine63/detoxZ
 
 ### Known limits
 
-- detoxZ recognises that a Short was opened from a link, not who sent it.
+- On YouTube, detoxZ recognises that a Short was opened from a link, not who sent it.
+- On Instagram, only Reels opened from a chat count as sent by a friend.
 - Ads between Shorts are not counted.
 - Shorts playing in YouTube's floating window may not be blocked.
 
@@ -176,7 +180,7 @@ Every push to `main` and every pull request runs tests, lint and a debug build. 
 
 detoxZ is an independent project, not affiliated with or endorsed by Google, YouTube, Meta or Instagram. Their names are trademarks of their respective owners.
 
-It works only on your own phone. It does not download content, remove ads or use private APIs. The terms of service of these platforms may still restrict tools that interfere with their apps: read the [YouTube terms](https://www.youtube.com/terms) and decide for yourself. The software is provided without warranty.
+It works only on your own phone. It does not download content, remove ads or use private APIs. The terms of service of these platforms may still restrict tools that interfere with their apps: read the [YouTube terms](https://www.youtube.com/terms) and the [Instagram terms](https://help.instagram.com/581066165581870) and decide for yourself. The software is provided without warranty.
 
 ## License
 

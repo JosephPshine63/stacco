@@ -3,6 +3,7 @@ package dev.detoxz.app
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,25 +19,32 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,8 +54,37 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+
+/** Le app controllate, con i nomi e i testi che cambiano dall'una all'altra. */
+enum class AppChoice(
+    val target: BlockerConfig.Target,
+    val appName: Int,
+    val videos: Int,
+    val linksOnly: Int,
+    val friendsDetail: Int,
+    val question: Int,
+) {
+    YOUTUBE(
+        BlockerConfig.youtube,
+        R.string.youtube,
+        R.string.shorts,
+        R.string.hero_block_links_detail,
+        R.string.friends_detail,
+        R.string.pause_question_shorts,
+    ),
+    INSTAGRAM(
+        BlockerConfig.instagram,
+        R.string.instagram,
+        R.string.reels,
+        R.string.hero_block_chat_detail,
+        R.string.friends_chat_detail,
+        R.string.pause_question_reels,
+    ),
+}
 
 data class HomeState(
+    val app: AppChoice = AppChoice.YOUTUBE,
     val serviceOn: Boolean = false,
     val mode: ShortsMode = ShortsMode.BLOCK,
     val limit: Int = 3,
@@ -55,6 +92,8 @@ data class HomeState(
     val blockSection: Boolean = false,
     val allowLinks: Boolean = true,
     val linkExtra: Int = 2,
+    val pause: Boolean = true,
+    val pauseSeconds: Int = 5,
 ) {
     val remaining: Int get() = (limit - seenToday).coerceAtLeast(0)
 }
@@ -63,11 +102,14 @@ data class HomeState(
 fun HomeScreen(
     state: HomeState,
     onOpenAccessibility: () -> Unit,
+    onAppChange: (AppChoice) -> Unit,
     onModeChange: (ShortsMode) -> Unit,
     onLimitChange: (Int) -> Unit,
     onSectionChange: (Boolean) -> Unit,
     onLinksChange: (Boolean) -> Unit,
     onLinkExtraChange: (Int) -> Unit,
+    onPauseChange: (Boolean) -> Unit,
+    onPauseSecondsChange: (Int) -> Unit,
 ) {
     Scaffold { insets ->
         Column(
@@ -78,18 +120,15 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Header(state.serviceOn, onOpenAccessibility)
+            AppPicker(state.app, onAppChange)
             Hero(state, onOpenAccessibility)
-            SectionTitle(R.string.youtube_shorts)
             ModeList(state, onModeChange, onLimitChange)
             Panel {
                 LinksRow(state, onLinksChange, onLinkExtraChange)
                 RowDivider()
                 SectionRow(state, onSectionChange)
             }
-            SectionTitle(R.string.soon_title)
-            Panel {
-                PendingRow(R.string.instagram_reels, R.string.instagram_detail)
-            }
+            Panel { PauseRow(state, onPauseChange, onPauseSecondsChange) }
             Text(
                 stringResource(R.string.privacy),
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
@@ -117,9 +156,37 @@ private fun Header(serviceOn: Boolean, onManage: () -> Unit) {
     }
 }
 
-/** Risponde a una sola domanda: cosa succede adesso se apro uno Short? */
+/** Ogni app ha scelte e conteggio propri: tutto ciò che sta sotto riguarda quella selezionata. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppPicker(selected: AppChoice, onChange: (AppChoice) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        AppChoice.entries.forEachIndexed { i, app ->
+            SegmentedButton(
+                selected = app == selected,
+                onClick = { onChange(app) },
+                shape = SegmentedButtonDefaults.itemShape(i, AppChoice.entries.size),
+                icon = { AppLogo(app.target.packageName) },
+            ) { Text(stringResource(app.appName)) }
+        }
+    }
+}
+
+/** Icona presa dall'app installata. Se manca resta solo il nome. */
+@Composable
+private fun AppLogo(packageName: String) {
+    val packages = LocalContext.current.packageManager
+    val icon = remember(packageName) {
+        runCatching { packages.getApplicationIcon(packageName).toBitmap(LOGO_PX, LOGO_PX).asImageBitmap() }
+            .getOrNull()
+    }
+    if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize))
+}
+
+/** Risponde a una sola domanda: cosa succede adesso se apro uno Short o un Reel? */
 @Composable
 private fun Hero(state: HomeState, onEnable: () -> Unit) {
+    val videos = stringResource(state.app.videos)
     val limited = state.serviceOn && state.mode == ShortsMode.LIMIT
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -150,6 +217,7 @@ private fun Hero(state: HomeState, onEnable: () -> Unit) {
                                 state.mode == ShortsMode.BLOCK -> R.string.hero_block
                                 else -> R.string.hero_allow
                             },
+                            videos,
                         ),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -161,11 +229,15 @@ private fun Hero(state: HomeState, onEnable: () -> Unit) {
         Text(
             when {
                 !state.serviceOn -> stringResource(R.string.status_off_detail)
-                state.mode == ShortsMode.BLOCK -> stringResource(
-                    if (state.allowLinks) R.string.hero_block_links_detail else R.string.hero_block_detail,
-                )
+                state.mode == ShortsMode.BLOCK ->
+                    if (state.allowLinks) {
+                        stringResource(state.app.linksOnly)
+                    } else {
+                        stringResource(R.string.hero_block_detail, stringResource(state.app.appName))
+                    }
                 state.mode == ShortsMode.ALLOW -> stringResource(
                     if (state.blockSection) R.string.hero_allow_section_detail else R.string.hero_allow_detail,
+                    videos,
                 )
                 state.remaining == 0 -> stringResource(R.string.hero_done_detail)
                 else -> stringResource(R.string.seen_today, state.seenToday, state.limit)
@@ -206,7 +278,7 @@ private fun Ring(state: HomeState) {
     }
 }
 
-private fun DrawScope.arc(color: Color, start: Float, sweep: Float) {
+internal fun DrawScope.arc(color: Color, start: Float, sweep: Float) {
     val width = 12.dp.toPx()
     drawArc(
         color = color,
@@ -260,7 +332,7 @@ private fun ModeRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TitleAndDetail(title, detail, Modifier.weight(1f))
+        TitleAndDetail(stringResource(title), stringResource(detail), Modifier.weight(1f))
         RadioButton(selected == mode, onClick = null)
     }
 }
@@ -269,9 +341,10 @@ private fun ModeRow(
 @Composable
 private fun SectionRow(state: HomeState, onChange: (Boolean) -> Unit) {
     val included = state.mode == ShortsMode.BLOCK
+    val videos = stringResource(state.app.videos)
     SwitchRow(
-        title = R.string.section_title,
-        detail = if (included) R.string.section_included else R.string.section_detail,
+        title = stringResource(R.string.section_title, videos),
+        detail = stringResource(if (included) R.string.section_included else R.string.section_detail, videos),
         checked = included || state.blockSection,
         enabled = !included,
         onChange = onChange,
@@ -283,8 +356,8 @@ private fun SectionRow(state: HomeState, onChange: (Boolean) -> Unit) {
 private fun LinksRow(state: HomeState, onChange: (Boolean) -> Unit, onExtraChange: (Int) -> Unit) {
     val included = state.mode == ShortsMode.ALLOW
     SwitchRow(
-        title = R.string.friends_title,
-        detail = if (included) R.string.friends_included else R.string.friends_detail,
+        title = stringResource(R.string.friends_title, stringResource(state.app.videos)),
+        detail = stringResource(if (included) R.string.friends_included else state.app.friendsDetail),
         checked = included || state.allowLinks,
         enabled = !included,
         onChange = onChange,
@@ -306,9 +379,30 @@ private fun LinksRow(state: HomeState, onChange: (Boolean) -> Unit, onExtraChang
 }
 
 @Composable
+private fun PauseRow(state: HomeState, onChange: (Boolean) -> Unit, onSecondsChange: (Int) -> Unit) {
+    SwitchRow(
+        title = stringResource(R.string.pause_title),
+        detail = stringResource(R.string.pause_detail),
+        checked = state.pause,
+        enabled = true,
+        onChange = onChange,
+    )
+    AnimatedVisibility(state.pause) {
+        Stepper(
+            value = state.pauseSeconds,
+            range = BlockerSettings.PAUSE_RANGE,
+            label = pluralStringResource(R.plurals.pause_seconds, state.pauseSeconds, state.pauseSeconds),
+            less = R.string.pause_less,
+            more = R.string.pause_more,
+            onChange = onSecondsChange,
+        )
+    }
+}
+
+@Composable
 private fun SwitchRow(
-    title: Int,
-    detail: Int,
+    title: String,
+    detail: String,
     checked: Boolean,
     enabled: Boolean,
     onChange: (Boolean) -> Unit,
@@ -356,32 +450,16 @@ private fun StepButton(symbol: String, description: Int, enabled: Boolean, onCli
     ) { Text(symbol, style = MaterialTheme.typography.headlineSmall) }
 }
 
-/** Opzione prevista ma non ancora disponibile: non ha comandi, così non sembra attiva. */
 @Composable
-private fun PendingRow(title: Int, detail: Int) {
-    TitleAndDetail(title, detail, Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
-}
-
-@Composable
-private fun TitleAndDetail(title: Int, detail: Int, modifier: Modifier = Modifier) {
+private fun TitleAndDetail(title: String, detail: String, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+        Text(title, style = MaterialTheme.typography.titleMedium)
         Text(
-            stringResource(detail),
+            detail,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
     }
-}
-
-@Composable
-private fun SectionTitle(title: Int) {
-    Text(
-        stringResource(title),
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.SemiBold,
-    )
 }
 
 @Composable
@@ -396,5 +474,6 @@ private fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit
 @Composable
 private fun RowDivider() = HorizontalDivider(Modifier.padding(horizontal = 20.dp))
 
+private const val LOGO_PX = 96
 private const val MAX_SEGMENTS = 12
 private const val SEGMENT_GAP = 12f

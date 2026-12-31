@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La forma "many" in italiano serve solo dai milioni in su: qui non capita mai. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingQuantity">
+    <string name="blocker_label">detoxZ Blocco</string>
+    <string name="blocker_description">Riconosce gli Shorts di YouTube e i Reels di Instagram e torna indietro. Controlla gli identificativi degli elementi a schermo e quale scheda è selezionata: non salva e non invia nulla di ciò che vedi.</string>
+    <string name="status_on">Protezione attiva</string>
+    <string name="status_off_detail">Attiva «detoxZ Blocco» nelle impostazioni di accessibilità, senza la scorciatoia.</string>
+    <string name="status_enable">Attiva la protezione</string>
+    <string name="hero_off">Protezione spenta</string>
+    <string name="hero_block">%1$s bloccati</string>
+    <string name="hero_block_detail">Il resto di %1$s funziona come sempre.</string>
+    <string name="hero_block_links_detail">Restano visibili solo quelli aperti da un link.</string>
+    <string name="hero_allow">%1$s aperti</string>
+    <string name="hero_allow_detail">Nessun limite attivo.</string>
+    <string name="hero_allow_section_detail">È chiusa solo la scheda %1$s.</string>
+    <string name="hero_done_detail">Per oggi basta così. Si riparte a mezzanotte.</string>
+    <plurals name="remaining">
+        <item quantity="one">rimasto oggi</item>
+        <item quantity="other">rimasti oggi</item>
+    </plurals>
+    <string name="seen_today">Visti oggi: %1$d di %2$d</string>
+    <string name="hero_block_chat_detail">Restano visibili solo quelli ricevuti in chat.</string>
+    <string name="friends_chat_detail">Quello aperto da una chat si vede sempre, senza consumare il limite. Scorrendo ne vedi ancora:</string>
+    <string name="mode_block">Blocca</string>
+    <string name="mode_block_detail">Si chiudono appena si aprono.</string>
+    <string name="mode_limit">Limita</string>
+    <string name="mode_limit_detail">Ne vedi alcuni al giorno, poi si bloccano.</string>
+    <string name="mode_allow">Consenti</string>
+    <string name="mode_allow_detail">Restano visibili, senza limiti.</string>
+    <plurals name="per_day">
+        <item quantity="one">%d al giorno</item>
+        <item quantity="other">%d al giorno</item>
+    </plurals>
+    <string name="limit_less">Diminuisci il limite</string>
+    <string name="limit_more">Aumenta il limite</string>
+    <string name="section_title">Blocca la sezione %1$s</string>
+    <string name="section_detail">Chiude sempre la scheda in basso. Quelli aperti da altri punti seguono la scelta qui sopra.</string>
+    <string name="section_included">Già compresa in «Blocca».</string>
+    <string name="friends_title">%1$s degli amici</string>
+    <string name="friends_detail">Quello aperto da un link si vede sempre, senza consumare il limite. Scorrendo ne vedi ancora:</string>
+    <string name="friends_included">Già compresi in «Consenti».</string>
+    <string name="friends_extra_none">nessun altro</string>
+    <plurals name="friends_extra">
+        <item quantity="one">%d altro</item>
+        <item quantity="other">altri %d</item>
+    </plurals>
+    <string name="friends_less">Diminuisci i video successivi</string>
+    <string name="friends_more">Aumenta i video successivi</string>
+    <string name="pause_title">Pausa di riflessione</string>
+    <string name="pause_detail">Prima del video ti chiede perché lo hai aperto. Se esci, non consumi il limite.</string>
+    <plurals name="pause_seconds">
+        <item quantity="one">%d secondo</item>
+        <item quantity="other">%d secondi</item>
+    </plurals>
+    <string name="pause_less">Accorcia la pausa</string>
+    <string name="pause_more">Allunga la pausa</string>
+    <string name="pause_question_shorts">Perché hai aperto gli Shorts?</string>
+    <string name="pause_question_reels">Perché hai aperto i Reels?</string>
+    <string name="pause_hint">Prenditi un momento per pensarci. Il video parte alla fine del conto alla rovescia.</string>
+    <string name="pause_exit">Esci</string>
+    <string name="privacy">detoxZ riconosce le schermate e le schede Shorts e Reels. Non salva e non invia nulla di ciò che vedi. Le tue scelte restano sul telefono.</string>
+</resources>

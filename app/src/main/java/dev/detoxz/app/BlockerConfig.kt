@@ -8,6 +8,8 @@ object BlockerConfig {
 
     data class Target(
         val packageName: String,
+        /** Prefisso delle scelte salvate per questa app: non cambiarlo, o si perdono. */
+        val settingsKey: String,
         /** Nomi esatti, senza il prefisso "package:id/". Il primo è il principale. */
         val markers: List<String>,
         /** Contenitore di un singolo elemento della lista: serve a contarli. */
@@ -17,17 +19,27 @@ object BlockerConfig {
         val sectionTab: String? = null,
         /** Barra in alto: contiene la freccia "indietro" se si arriva da un link, non dalla scheda. */
         val toolbarId: String? = null,
+        /** Lista che dà l'indice negli eventi di scorrimento. È anche il marcatore. */
+        val pagerId: String? = null,
+        /** Scheda dedicata, quando ha un id proprio: non dipende dalla lingua dell'app. */
+        val sectionTabId: String? = null,
+        /** Presente solo sull'elemento aperto da una chat, finché non si scorre. */
+        val linkMarkerId: String? = null,
     ) {
         val fullMarkerIds: List<String> = markers.map { "$packageName:id/$it" }
         val fullPageId: String? = pageId?.let { "$packageName:id/$it" }
         val fullTabBarId: String? = tabBarId?.let { "$packageName:id/$it" }
         val fullToolbarId: String? = toolbarId?.let { "$packageName:id/$it" }
+        val fullPagerId: String? = pagerId?.let { "$packageName:id/$it" }
+        val fullSectionTabId: String? = sectionTabId?.let { "$packageName:id/$it" }
+        val fullLinkMarkerId: String? = linkMarkerId?.let { "$packageName:id/$it" }
     }
 
     // Verificato su YouTube 21.51.370.
     // Non usare "reel_time_bar": è presente anche in home e nei video normali.
-    private val youtube = Target(
+    val youtube = Target(
         packageName = "com.google.android.youtube",
+        settingsKey = "shorts",
         markers = listOf("reel_watch_fragment_root", "reel_recycler", "reel_watch_player"),
         pageId = "reel_player_page_container",
         tabBarId = "pivot_bar",
@@ -35,10 +47,15 @@ object BlockerConfig {
         toolbarId = "toolbar",
     )
 
-    // Marcatori ancora da individuare.
-    private val instagram = Target(
+    // Verificato su Instagram 461.
+    // La lista dei Reels resta nell'albero anche dalle altre schede: vale solo se occupa lo schermo.
+    val instagram = Target(
         packageName = "com.instagram.android",
-        markers = emptyList(),
+        settingsKey = "reels",
+        markers = listOf("clips_viewer_view_pager"),
+        pagerId = "clips_viewer_view_pager",
+        sectionTabId = "clips_tab",
+        linkMarkerId = "reply_bar_container",
     )
 
     val targets: List<Target> = listOf(youtube, instagram)
@@ -54,6 +71,10 @@ object BlockerConfig {
 
     /** Pausa dopo un "Indietro", per lasciare chiudere la schermata prima di ricontrollare. */
     const val BACK_DEBOUNCE_MS = 1000L
+
+    /** Dopo la pausa: attesa tra una verifica e l'altra che l'app sia tornata davanti, e tentativi. */
+    const val PAUSE_RETURN_MS = 200L
+    const val PAUSE_RETURN_TRIES = 10
 
     fun forPackage(packageName: CharSequence?): Target? =
         targets.firstOrNull { it.packageName == packageName?.toString() }

@@ -1,12 +1,17 @@
 package dev.detoxz.app.probe
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.content.ContextCompat
 import dev.detoxz.app.BlockerConfig
 
 /**
@@ -27,7 +32,18 @@ class ProbeService : AccessibilityService() {
         scanScreen()
     }
 
+    /** Fotografia a comando: `adb shell am broadcast -a dev.detoxz.app.FOTO`. */
+    private val snapshot = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = logSnapshot()
+    }
+
     override fun onServiceConnected() {
+        ContextCompat.registerReceiver(
+            this,
+            snapshot,
+            IntentFilter(ACTION_SNAPSHOT),
+            ContextCompat.RECEIVER_EXPORTED,
+        )
         serviceInfo = serviceInfo.apply {
             packageNames = BlockerConfig.targets.map { it.packageName }.toTypedArray()
         }
@@ -45,6 +61,7 @@ class ProbeService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(scan)
+        runCatching { unregisterReceiver(snapshot) }
         super.onDestroy()
     }
 
@@ -78,6 +95,32 @@ class ProbeService : AccessibilityService() {
         if (line != lastPages) {
             lastPages = line
             Log.i(TAG, "PAGINE $line")
+        }
+    }
+
+    /** Nodi con un id o visibili: posizione e stato. Dei testi scrive solo due si'/no. */
+    private fun logSnapshot() {
+        val root = rootInActiveWindow
+        Log.i(TAG, "FOTO inizio ${root?.packageName}")
+        root?.let { logNode(it, 0) }
+        Log.i(TAG, "FOTO fine")
+    }
+
+    private fun logNode(node: AccessibilityNodeInfo, depth: Int) {
+        if (depth > MAX_DEPTH) return
+        val name = node.viewIdResourceName ?: "(senza-id)".takeIf { node.isVisibleToUser }
+        name?.let { id ->
+            val b = Rect().also(node::getBoundsInScreen)
+            val text = "${node.text ?: ""} ${node.contentDescription ?: ""}"
+            Log.i(
+                TAG,
+                "NODO $depth ${id.substringAfterLast('/')} ${node.className?.toString()?.substringAfterLast('.')} " +
+                    "[${b.left},${b.top}][${b.right},${b.bottom}] vis=${node.isVisibleToUser} " +
+                    "sel=${node.isSelected} tocco=${node.isClickable} testo=${text.trim().length} reel=${REEL.containsMatchIn(text)} nonletto=${UNREAD.containsMatchIn(text)}",
+            )
+        }
+        for (i in 0 until node.childCount) {
+            node.getChild(i)?.let { logNode(it, depth + 1) }
         }
     }
 
@@ -127,5 +170,8 @@ class ProbeService : AccessibilityService() {
         const val TAG = "DetoxzProbe"
         const val SCAN_INTERVAL_MS = 250L
         const val MAX_DEPTH = 80
+        const val ACTION_SNAPSHOT = "dev.detoxz.app.FOTO"
+        val REEL = Regex("\\breels?\\b", RegexOption.IGNORE_CASE)
+        val UNREAD = Regex("non lett|unread|nuovi messaggi|new message", RegexOption.IGNORE_CASE)
     }
 }

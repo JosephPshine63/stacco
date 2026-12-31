@@ -1,52 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">detoxZ</string>
-    <string name="blocker_label">detoxZ Blocco</string>
-    <string name="blocker_description">Riconosce la schermata Shorts di YouTube e torna indietro. Controlla gli identificativi degli elementi a schermo e il nome della scheda selezionata: non salva e non invia nulla di ciò che vedi.</string>
-    <string name="status_on">Protezione attiva</string>
-    <string name="status_off_detail">Attiva «detoxZ Blocco» nelle impostazioni di accessibilità, senza la scorciatoia.</string>
-    <string name="status_enable">Attiva la protezione</string>
-    <string name="hero_off">Protezione spenta</string>
-    <string name="hero_block">Shorts bloccati</string>
-    <string name="hero_block_detail">Il resto di YouTube funziona come sempre.</string>
-    <string name="hero_block_links_detail">Restano visibili solo quelli aperti da un link.</string>
-    <string name="hero_allow">Shorts aperti</string>
-    <string name="hero_allow_detail">Nessun limite attivo.</string>
-    <string name="hero_allow_section_detail">È chiusa solo la scheda Shorts.</string>
-    <string name="hero_done_detail">Per oggi basta così. Si riparte a mezzanotte.</string>
+    <string name="app_name" translatable="false">detoxZ</string>
+    <string name="blocker_label">detoxZ Blocker</string>
+    <string name="blocker_description">Recognises YouTube Shorts and Instagram Reels and goes back. It checks the identifiers of the on-screen elements and which tab is selected: it does not save or send anything you see.</string>
+    <string name="status_on">Protection on</string>
+    <string name="status_off_detail">Turn on “detoxZ Blocker” in the accessibility settings, without the shortcut.</string>
+    <string name="status_enable">Turn on protection</string>
+    <string name="hero_off">Protection off</string>
+    <string name="hero_block">%1$s blocked</string>
+    <string name="hero_block_detail">The rest of %1$s works as usual.</string>
+    <string name="hero_block_links_detail">Only those opened from a link stay visible.</string>
+    <string name="hero_allow">%1$s allowed</string>
+    <string name="hero_allow_detail">No limit is active.</string>
+    <string name="hero_allow_section_detail">Only the %1$s tab is closed.</string>
+    <string name="hero_done_detail">That’s enough for today. It starts again at midnight.</string>
     <plurals name="remaining">
-        <item quantity="one">rimasto oggi</item>
-        <item quantity="other">rimasti oggi</item>
+        <item quantity="one">left today</item>
+        <item quantity="other">left today</item>
     </plurals>
-    <string name="seen_today">Visti oggi: %1$d di %2$d</string>
-    <string name="youtube_shorts">YouTube Shorts</string>
-    <string name="mode_block">Blocca</string>
-    <string name="mode_block_detail">Si chiudono appena si aprono.</string>
-    <string name="mode_limit">Limita</string>
-    <string name="mode_limit_detail">Ne vedi alcuni al giorno, poi si bloccano.</string>
-    <string name="mode_allow">Consenti</string>
-    <string name="mode_allow_detail">Restano visibili, senza limiti.</string>
+    <string name="seen_today">Watched today: %1$d of %2$d</string>
+    <string name="youtube" translatable="false">YouTube</string>
+    <string name="instagram" translatable="false">Instagram</string>
+    <string name="shorts" translatable="false">Shorts</string>
+    <string name="reels" translatable="false">Reels</string>
+    <string name="hero_block_chat_detail">Only those received in a chat stay visible.</string>
+    <string name="friends_chat_detail">One opened from a chat is always visible and does not use up the limit. As you scroll, you can watch:</string>
+    <string name="mode_block">Block</string>
+    <string name="mode_block_detail">They close as soon as they open.</string>
+    <string name="mode_limit">Limit</string>
+    <string name="mode_limit_detail">Watch a few per day, then they are blocked.</string>
+    <string name="mode_allow">Allow</string>
+    <string name="mode_allow_detail">They stay visible, with no limit.</string>
     <plurals name="per_day">
-        <item quantity="one">%d al giorno</item>
-        <item quantity="other">%d al giorno</item>
+        <item quantity="one">%d per day</item>
+        <item quantity="other">%d per day</item>
     </plurals>
-    <string name="limit_less">Diminuisci il limite</string>
-    <string name="limit_more">Aumenta il limite</string>
-    <string name="soon_title">In arrivo</string>
-    <string name="section_title">Blocca la sezione Shorts</string>
-    <string name="section_detail">Chiude sempre la scheda in basso. Gli Shorts aperti da altri punti seguono la scelta qui sopra.</string>
-    <string name="section_included">Già compresa in «Blocca».</string>
-    <string name="friends_title">Shorts degli amici</string>
-    <string name="friends_detail">Quello aperto da un link si vede sempre, senza consumare il limite. Scorrendo ne vedi ancora:</string>
-    <string name="friends_included">Già compresi in «Consenti».</string>
-    <string name="friends_extra_none">nessun altro</string>
+    <string name="limit_less">Decrease the limit</string>
+    <string name="limit_more">Increase the limit</string>
+    <string name="section_title">Block the %1$s section</string>
+    <string name="section_detail">Always closes the tab at the bottom. Those opened from elsewhere follow the choice above.</string>
+    <string name="section_included">Already included in “Block”.</string>
+    <string name="friends_title">%1$s from friends</string>
+    <string name="friends_detail">One opened from a link is always visible and does not use up the limit. As you scroll, you can watch:</string>
+    <string name="friends_included">Already included in “Allow”.</string>
+    <string name="friends_extra_none">no more</string>
     <plurals name="friends_extra">
-        <item quantity="one">%d altro</item>
-        <item quantity="other">altri %d</item>
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
     </plurals>
-    <string name="friends_less">Diminuisci gli Shorts dopo il link</string>
-    <string name="friends_more">Aumenta gli Shorts dopo il link</string>
-    <string name="instagram_reels">Instagram Reels</string>
-    <string name="instagram_detail">Le stesse scelte, anche per i Reels.</string>
-    <string name="privacy">detoxZ riconosce la schermata e la scheda Shorts. Non salva e non invia nulla di ciò che vedi. Le tue scelte restano sul telefono.</string>
+    <string name="friends_less">Fewer videos afterwards</string>
+    <string name="friends_more">More videos afterwards</string>
+    <string name="pause_title">Pause to reflect</string>
+    <string name="pause_detail">Before the video, it asks why you opened it. If you leave, it does not use up the limit.</string>
+    <plurals name="pause_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="pause_less">Shorten the pause</string>
+    <string name="pause_more">Lengthen the pause</string>
+    <string name="pause_question_shorts">Why did you open Shorts?</string>
+    <string name="pause_question_reels">Why did you open Reels?</string>
+    <string name="pause_hint">Take a moment to think about it. The video starts when the countdown ends.</string>
+    <string name="pause_exit">Leave</string>
+    <string name="privacy">detoxZ recognises the Shorts and Reels screens and tabs. It does not save or send anything you see. Your choices stay on your phone.</string>
 </resources>

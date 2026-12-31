@@ -20,6 +20,7 @@ class ShortsPolicy(private val store: ShortsStore) {
         var lastIndex: Int? = null
         var extraSeen = 0
         var denied = false
+        var counted = false
     }
 
     private var current: Session? = null
@@ -53,6 +54,15 @@ class ShortsPolicy(private val store: ShortsStore) {
         }
     }
 
+    /** Si torna sulla stessa schermata, per esempio dai commenti: si continua, salvo limite raggiunto. */
+    val canResume: Boolean get() = current?.denied == false
+
+    /** L'utente ha rinunciato durante la pausa: il video non è stato visto e non consuma il limite. */
+    fun onEntryCancelled() {
+        if (current?.counted == true) store.seenToday = (store.seenToday - 1).coerceAtLeast(0)
+        current = null
+    }
+
     fun onShortsLeft() {
         current = null
     }
@@ -63,6 +73,11 @@ class ShortsPolicy(private val store: ShortsStore) {
             return
         }
         if (store.mode != ShortsMode.LIMIT) return
-        if (store.seenToday >= store.limit) session.denied = true else store.seenToday++
+        if (store.seenToday >= store.limit) {
+            session.denied = true
+        } else {
+            session.counted = true
+            store.seenToday++
+        }
     }
 }
