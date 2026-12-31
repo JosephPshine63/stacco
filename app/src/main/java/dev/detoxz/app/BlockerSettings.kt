@@ -62,7 +62,7 @@ class BlockerSettings(context: Context, target: BlockerConfig.Target) : ShortsSt
     companion object {
         val LIMIT_RANGE = 1..50
         val LINK_EXTRA_RANGE = 0..10
-        val PAUSE_RANGE = 3..10
+        val PAUSE_RANGE = 3..15
         private const val DEFAULT_LIMIT = 3
         private const val DEFAULT_PAUSE_SECONDS = 5
         private const val DEFAULT_LINK_EXTRA = 2

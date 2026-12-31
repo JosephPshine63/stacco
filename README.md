@@ -15,7 +15,7 @@ YouTube and Instagram have separate settings and separate daily counts.
 - **Allow** them, with no limit.
 - **Videos from friends**: a Short opened from a link, or a Reel opened from an Instagram chat, stays visible, followed by 2 more (adjustable from 0 to 10). It does not use up the daily limit.
 - **Block the section**: always closes the Shorts or Reels tab, whatever the choice above.
-- **Pause to reflect**: before a video you are allowed to watch, a page asks why you opened it. It lasts 5 seconds (adjustable from 3 to 10, or off). If you leave, the video does not count towards the limit.
+- **Pause to reflect**: before a video you are allowed to watch, a page asks why you opened it. It lasts 5 seconds (adjustable from 3 to 15, or off). If you leave, the video does not count towards the limit.
 
 ## Install
 
