@@ -97,6 +97,9 @@ class BlockerService : AccessibilityService() {
         private val pauseGate = PauseGate()
         private var newEntry = false
         private var returned = false
+
+        /** Pausa decisa ma non ancora mostrata: true se riguarda un nuovo ingresso. */
+        private var pendingPause: Boolean? = null
         private val pageTracker = PageTracker()
         private val pagerTracker = PagerTracker()
         private var candidate: Screen? = null
@@ -119,6 +122,7 @@ class BlockerService : AccessibilityService() {
         /** Anche riaprire l'app direttamente sui video passa da qui. */
         fun onWindowChanged() {
             returned = true
+            pauseGate.onWindowChanged(SystemClock.elapsedRealtime())
         }
 
         fun checkScreen(root: AccessibilityNodeInfo) {
@@ -137,31 +141,79 @@ class BlockerService : AccessibilityService() {
             }
             countPages(root)
             val entering = newEntry
-            val pause = pauseGate.shouldPause(SystemClock.elapsedRealtime(), entering, returned)
+            val now = SystemClock.elapsedRealtime()
+            val pause = pauseGate.shouldPause(now, entering, returned)
             newEntry = false
             returned = false
-            when {
-                policy.shouldClose() -> goBack("scelta")
-                pause && settings.pause -> askWhy(entering)
+            if (policy.shouldClose()) {
+                pendingPause = null
+                goBack("scelta")
+                return
+            }
+            if (pause && settings.pause) {
+                pendingPause = entering
+                pauseGate.onRequested(now, fromLink = entering && confirmed?.entry == Entry.LINK)
+            }
+            showPendingPause()
+        }
+
+        /** Mostra la pausa richiesta, appena l'app ha finito di aprirsi. */
+        private fun showPendingPause() {
+            val entering = pendingPause ?: return
+            val wait = pauseGate.waitBeforeShow(SystemClock.elapsedRealtime())
+            if (wait > 0) {
+                scheduleCheck(wait)
+                return
+            }
+            pendingPause = null
+            askWhy(entering, settings.pauseSeconds * 1000L)
+        }
+
+        private fun askWhy(entering: Boolean, leftMs: Long) {
+            val shownAt = SystemClock.elapsedRealtime()
+            pauseGate.onShown(shownAt)
+            Log.i(TAG, "PAUSA mostrata")
+            PauseActivity.show(this@BlockerService, target.packageName, leftMs) { result ->
+                val now = SystemClock.elapsedRealtime()
+                Log.i(TAG, "PAUSA $result")
+                when {
+                    result == PauseResult.CONTINUE -> pauseGate.onContinued(now)
+                    result == PauseResult.LEFT && pauseGate.canResume(now) ->
+                        resumeIfCovered(entering, leftMs - (now - shownAt))
+                    else -> {
+                        abandon(entering)
+                        if (result == PauseResult.EXIT) goBackIn(target.packageName)
+                    }
+                }
             }
         }
 
-        private fun askWhy(entering: Boolean) {
-            Log.i(TAG, "PAUSA mostrata")
-            PauseActivity.show(this@BlockerService, target.packageName) { result ->
-                Log.i(TAG, "PAUSA $result")
-                if (result == PauseResult.CONTINUE) {
-                    pauseGate.onContinued(SystemClock.elapsedRealtime())
-                    return@show
+        /** Se davanti c'è ancora il video, l'utente non è uscito: la pausa riprende da dov'era. */
+        private fun resumeIfCovered(entering: Boolean, leftMs: Long) {
+            // Nel frattempo nessun controllo, o la stessa schermata sembrerebbe un nuovo ingresso.
+            handler.removeCallbacks(check)
+            checkPending = true
+            handler.postDelayed({
+                checkPending = false
+                val root = rootInActiveWindow
+                if (root?.packageName?.toString() == target.packageName && findMarker(root) != null) {
+                    Log.i(TAG, "PAUSA ripresa")
+                    pauseGate.onResumed()
+                    askWhy(entering, leftMs)
+                } else {
+                    abandon(entering)
+                    scheduleCheck(BlockerConfig.CHECK_DELAY_MS)
                 }
-                // Il video non è stato guardato: la prossima volta è un nuovo ingresso.
-                if (entering) policy.onEntryCancelled() else policy.onShortsLeft()
-                pageTracker.reset()
-                candidate = null
-                confirmed = null
-                left = null
-                if (result == PauseResult.EXIT) goBackIn(target.packageName)
-            }
+            }, BlockerConfig.PAUSE_RETURN_MS)
+        }
+
+        /** Il video non è stato guardato: la prossima volta è un nuovo ingresso. */
+        private fun abandon(entering: Boolean) {
+            if (entering) policy.onEntryCancelled() else policy.onShortsLeft()
+            pageTracker.reset()
+            candidate = null
+            confirmed = null
+            left = null
         }
 
         private fun findMarker(root: AccessibilityNodeInfo): AccessibilityNodeInfo? =
@@ -233,6 +285,9 @@ class BlockerService : AccessibilityService() {
 
         private fun leave() {
             candidate = null
+            // Uscito prima che la pausa comparisse: come aver rinunciato.
+            if (pendingPause == true) policy.onEntryCancelled()
+            pendingPause = null
             if (target.fullPagerId != null) {
                 // La lista mantiene posizione e identità: la sessione si può riprendere.
                 confirmed?.let { left = it }

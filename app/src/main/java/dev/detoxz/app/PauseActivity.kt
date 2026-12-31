@@ -59,11 +59,13 @@ class PauseActivity : ComponentActivity() {
             override fun handleOnBackPressed() = close(PauseResult.EXIT)
         })
         val seconds = BlockerSettings(this, app.target).pauseSeconds
+        val leftMs = intent.getLongExtra(LEFT_MS, seconds * 1000L)
         setContent {
             DetoxzTheme {
                 PauseScreen(
                     question = stringResource(app.question),
                     seconds = seconds,
+                    startFrom = leftMs / 1000f,
                     onDone = { close(PauseResult.CONTINUE) },
                     onExit = { close(PauseResult.EXIT) },
                 )
@@ -87,15 +89,18 @@ class PauseActivity : ComponentActivity() {
 
     companion object {
         private const val PACKAGE = "package"
+        private const val LEFT_MS = "left_ms"
 
         /** Servizio e pagina stanno nello stesso processo: basta un riferimento. */
         private var listener: ((PauseResult) -> Unit)? = null
 
-        fun show(context: Context, packageName: String, onResult: (PauseResult) -> Unit) {
+        /** [leftMs]: tempo ancora da aspettare, meno della durata scelta se la pausa riprende. */
+        fun show(context: Context, packageName: String, leftMs: Long, onResult: (PauseResult) -> Unit) {
             listener = onResult
             context.startActivity(
                 Intent(context, PauseActivity::class.java)
                     .putExtra(PACKAGE, packageName)
+                    .putExtra(LEFT_MS, leftMs)
                     // NO_USER_ACTION: l'app sotto non deve passare al riquadro mobile.
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
             )
@@ -104,13 +109,19 @@ class PauseActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PauseScreen(question: String, seconds: Int, onDone: () -> Unit, onExit: () -> Unit) {
-    var left by remember { mutableFloatStateOf(seconds.toFloat()) }
+private fun PauseScreen(
+    question: String,
+    seconds: Int,
+    startFrom: Float,
+    onDone: () -> Unit,
+    onExit: () -> Unit,
+) {
+    var left by remember { mutableFloatStateOf(startFrom) }
     // Tempo reale, non un'animazione: deve durare uguale anche con le animazioni disattivate.
     LaunchedEffect(Unit) {
         val start = withFrameMillis { it }
         while (left > 0f) {
-            left = (seconds - (withFrameMillis { it } - start) / 1000f).coerceAtLeast(0f)
+            left = (startFrom - (withFrameMillis { it } - start) / 1000f).coerceAtLeast(0f)
         }
         onDone()
     }
