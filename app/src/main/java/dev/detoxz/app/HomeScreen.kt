@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -23,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +52,7 @@ data class HomeState(
     val mode: ShortsMode = ShortsMode.BLOCK,
     val limit: Int = 3,
     val seenToday: Int = 0,
+    val blockSection: Boolean = false,
 ) {
     val remaining: Int get() = (limit - seenToday).coerceAtLeast(0)
 }
@@ -60,6 +63,7 @@ fun HomeScreen(
     onOpenAccessibility: () -> Unit,
     onModeChange: (ShortsMode) -> Unit,
     onLimitChange: (Int) -> Unit,
+    onSectionChange: (Boolean) -> Unit,
 ) {
     Scaffold { insets ->
         Column(
@@ -73,10 +77,9 @@ fun HomeScreen(
             Hero(state, onOpenAccessibility)
             SectionTitle(R.string.youtube_shorts)
             ModeList(state, onModeChange, onLimitChange)
+            Panel { SectionRow(state, onSectionChange) }
             SectionTitle(R.string.soon_title)
             Panel {
-                PendingRow(R.string.section_title, R.string.section_detail)
-                RowDivider()
                 PendingRow(R.string.friends_title, R.string.friends_detail)
                 RowDivider()
                 PendingRow(R.string.instagram_reels, R.string.instagram_detail)
@@ -153,7 +156,9 @@ private fun Hero(state: HomeState, onEnable: () -> Unit) {
             when {
                 !state.serviceOn -> stringResource(R.string.status_off_detail)
                 state.mode == ShortsMode.BLOCK -> stringResource(R.string.hero_block_detail)
-                state.mode == ShortsMode.ALLOW -> stringResource(R.string.hero_allow_detail)
+                state.mode == ShortsMode.ALLOW -> stringResource(
+                    if (state.blockSection) R.string.hero_allow_section_detail else R.string.hero_allow_detail,
+                )
                 state.remaining == 0 -> stringResource(R.string.hero_done_detail)
                 else -> stringResource(R.string.seen_today, state.seenToday, state.limit)
             },
@@ -240,6 +245,28 @@ private fun ModeRow(
     ) {
         TitleAndDetail(title, detail, Modifier.weight(1f))
         RadioButton(selected == mode, onClick = null)
+    }
+}
+
+/** Con "Blocca" la scheda è già chiusa: l'interruttore lo mostra e non si può cambiare. */
+@Composable
+private fun SectionRow(state: HomeState, onChange: (Boolean) -> Unit) {
+    val included = state.mode == ShortsMode.BLOCK
+    val checked = included || state.blockSection
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(checked, enabled = !included, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TitleAndDetail(
+            R.string.section_title,
+            if (included) R.string.section_included else R.string.section_detail,
+            Modifier.weight(1f),
+        )
+        Switch(checked, onCheckedChange = null, enabled = !included)
     }
 }
 

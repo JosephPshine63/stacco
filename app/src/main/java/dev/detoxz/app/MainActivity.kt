@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
                     onOpenAccessibility = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
                     onModeChange = { settings.mode = it; refresh() },
                     onLimitChange = { settings.limit = it; refresh() },
+                    onSectionChange = { settings.blockSection = it; refresh() },
                 )
             }
         }
@@ -55,7 +56,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refresh() {
-        state = HomeState(isBlockerEnabled(), settings.mode, settings.limit, settings.seenToday)
+        state = HomeState(
+            serviceOn = isBlockerEnabled(),
+            mode = settings.mode,
+            limit = settings.limit,
+            seenToday = settings.seenToday,
+            blockSection = settings.blockSection,
+        )
     }
 
     private fun isBlockerEnabled(): Boolean =

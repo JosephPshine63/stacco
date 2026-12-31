@@ -6,6 +6,7 @@ enum class ShortsMode { BLOCK, LIMIT, ALLOW }
 interface ShortsStore {
     val mode: ShortsMode
     val limit: Int
+    val blockSection: Boolean
     var seenToday: Int
 }
 
@@ -15,6 +16,9 @@ class ShortsPolicy(private val store: ShortsStore) {
     private var inShorts = false
     private var denied = false
     private var lastIndex: Int? = null
+
+    /** La scheda Shorts si chiude sempre, se l'utente lo ha scelto, senza consumare il limite. */
+    val closesSection: Boolean get() = store.blockSection
 
     /** La schermata Shorts è visibile. Restituisce true se va chiusa. */
     fun onShortsVisible(): Boolean {

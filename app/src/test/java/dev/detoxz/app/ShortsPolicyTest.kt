@@ -11,6 +11,7 @@ class ShortsPolicyTest {
         override var mode: ShortsMode,
         override var limit: Int = 3,
         override var seenToday: Int = 0,
+        override var blockSection: Boolean = false,
     ) : ShortsStore
 
     @Test
@@ -55,6 +56,27 @@ class ShortsPolicyTest {
     fun `uscire e rientrare non azzera il limite`() {
         val policy = ShortsPolicy(FakeStore(ShortsMode.LIMIT, limit = 1))
         assertFalse(policy.onShortsVisible())
+        policy.onShortsLeft()
+        assertTrue(policy.onShortsVisible())
+    }
+
+    @Test
+    fun `la sezione si chiude solo se scelto e in ogni modalita`() {
+        ShortsMode.entries.forEach { mode ->
+            val store = FakeStore(mode)
+            val policy = ShortsPolicy(store)
+            assertFalse(policy.closesSection)
+            store.blockSection = true
+            assertTrue(policy.closesSection)
+        }
+    }
+
+    @Test
+    fun `bloccare la sezione non cambia la scelta per gli altri Shorts`() {
+        val store = FakeStore(ShortsMode.LIMIT, limit = 1, blockSection = true)
+        val policy = ShortsPolicy(store)
+        assertFalse(policy.onShortsVisible())
+        assertEquals(1, store.seenToday)
         policy.onShortsLeft()
         assertTrue(policy.onShortsVisible())
     }

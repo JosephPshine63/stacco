@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">detoxZ</string>
     <string name="blocker_label">detoxZ Blocco</string>
-    <string name="blocker_description">Riconosce la schermata Shorts di YouTube e torna indietro. Controlla solo gli identificativi degli elementi a schermo: non legge, salva o invia testi.</string>
+    <string name="blocker_description">Riconosce la schermata Shorts di YouTube e torna indietro. Controlla gli identificativi degli elementi a schermo e il nome della scheda selezionata: non salva e non invia nulla di ciò che vedi.</string>
     <string name="status_on">Protezione attiva</string>
     <string name="status_off_detail">Attiva «detoxZ Blocco» nelle impostazioni di accessibilità, senza la scorciatoia.</string>
     <string name="status_enable">Attiva la protezione</string>
@@ -11,6 +11,7 @@
     <string name="hero_block_detail">Il resto di YouTube funziona come sempre.</string>
     <string name="hero_allow">Shorts aperti</string>
     <string name="hero_allow_detail">Nessun limite attivo.</string>
+    <string name="hero_allow_section_detail">È chiusa solo la scheda Shorts.</string>
     <string name="hero_done_detail">Per oggi basta così. Si riparte a mezzanotte.</string>
     <plurals name="remaining">
         <item quantity="one">rimasto oggi</item>
@@ -32,10 +33,11 @@
     <string name="limit_more">Aumenta il limite</string>
     <string name="soon_title">In arrivo</string>
     <string name="section_title">Blocca la sezione Shorts</string>
-    <string name="section_detail">Chiude sempre la scheda Shorts, anche con un limite attivo.</string>
+    <string name="section_detail">Chiude sempre la scheda in basso. Gli Shorts aperti da altri punti seguono la scelta qui sopra.</string>
+    <string name="section_included">Già compresa in «Blocca».</string>
     <string name="friends_title">Shorts degli amici</string>
     <string name="friends_detail">Lascia vedere quelli aperti da un link.</string>
     <string name="instagram_reels">Instagram Reels</string>
     <string name="instagram_detail">Le stesse scelte, anche per i Reels.</string>
-    <string name="privacy">detoxZ riconosce la schermata Shorts, non legge testi e non invia nulla. Le tue scelte restano sul telefono.</string>
+    <string name="privacy">detoxZ riconosce la schermata e la scheda Shorts. Non salva e non invia nulla di ciò che vedi. Le tue scelte restano sul telefono.</string>
 </resources>

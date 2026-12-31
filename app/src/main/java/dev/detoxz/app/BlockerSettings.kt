@@ -18,6 +18,10 @@ class BlockerSettings(context: Context) : ShortsStore {
         get() = prefs.getInt(LIMIT, DEFAULT_LIMIT)
         set(value) = prefs.edit { putInt(LIMIT, value.coerceIn(LIMIT_RANGE)) }
 
+    override var blockSection: Boolean
+        get() = prefs.getBoolean(SECTION, false)
+        set(value) = prefs.edit { putBoolean(SECTION, value) }
+
     /** Riparte da zero ogni giorno. */
     override var seenToday: Int
         get() = if (prefs.getString(DAY, null) == today()) prefs.getInt(SEEN, 0) else 0
@@ -33,6 +37,7 @@ class BlockerSettings(context: Context) : ShortsStore {
         private const val DEFAULT_LIMIT = 3
         private const val MODE = "shorts_mode"
         private const val LIMIT = "shorts_limit"
+        private const val SECTION = "shorts_block_section"
         private const val DAY = "shorts_day"
         private const val SEEN = "shorts_seen"
     }
