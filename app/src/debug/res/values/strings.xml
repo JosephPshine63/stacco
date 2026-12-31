@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="probe_label">Detoxz Sonda</string>
+    <string name="probe_description">Solo debug: scrive in Logcat gli id degli elementi a schermo in YouTube e Instagram. Non registra testi e non blocca nulla.</string>
+</resources>
