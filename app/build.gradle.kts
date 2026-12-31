@@ -6,6 +6,15 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// La versione arriva dal tag della release (v1.2.3 → -PreleaseVersion=1.2.3).
+val releaseVersion = providers.gradleProperty("releaseVersion").getOrElse("0.1.0")
+val versionParts = Regex("""(\d+)\.(\d{1,2})\.(\d{1,2})""").matchEntire(releaseVersion)
+    ?.destructured?.toList()?.map(String::toInt)
+    ?: error("Versione non valida: $releaseVersion (atteso X.Y.Z, con Y e Z fino a 99)")
+
+// Presente solo dove si firma la release. La chiave non sta mai nel repo.
+val signingKeystore = providers.environmentVariable("SIGNING_KEYSTORE").orNull
+
 android {
     namespace = "dev.detoxz.app"
     compileSdk = 36
@@ -15,13 +24,28 @@ android {
         applicationId = "dev.detoxz.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionParts[0] * 10_000 + versionParts[1] * 100 + versionParts[2]
+        versionName = releaseVersion
+    }
+
+    signingConfigs {
+        if (signingKeystore != null) {
+            create("release") {
+                storeFile = file(signingKeystore)
+                storePassword = providers.environmentVariable("SIGNING_PASSWORD").get()
+                keyAlias = "release"
+                keyPassword = storePassword
+            }
+        }
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+        }
+        release {
+            // Senza chiave la release resta non firmata, quindi non installabile.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
