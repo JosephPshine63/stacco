@@ -81,6 +81,9 @@ object BlockerConfig {
     /** Seconda lettura prima di decidere: la freccia di un link può comparire in ritardo. */
     const val ENTRY_CONFIRM_MS = 300L
 
+    /** Fuori dalla scheda dedicata si aspetta di più: all'inizio un link sembra aperto dalla home. */
+    const val OTHER_CONFIRM_MS = 1000L
+
     /** Pausa dopo un "Indietro", per lasciare chiudere la schermata prima di ricontrollare. */
     const val BACK_DEBOUNCE_MS = 1000L
 

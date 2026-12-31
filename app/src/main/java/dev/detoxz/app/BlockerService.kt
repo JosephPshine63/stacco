@@ -103,6 +103,7 @@ class BlockerService : AccessibilityService() {
         private val pageTracker = PageTracker()
         private val pagerTracker = PagerTracker()
         private var candidate: Screen? = null
+        private var candidateSince = 0L
         private var confirmed: Screen? = null
 
         /** Ultima schermata lasciata: aprire commenti o profili e tornare non è un nuovo ingresso. */
@@ -247,7 +248,7 @@ class BlockerService : AccessibilityService() {
             policy.onPage(index)
         }
 
-        /** Restituisce true quando l'ingresso è certo. Un link lo è subito, il resto alla seconda lettura. */
+        /** Restituisce true quando l'ingresso è certo. Un link lo è subito, il resto se resta uguale per un po'. */
         private fun confirmScreen(id: Int, entry: Entry?): Boolean {
             val now = confirmed
             // Commenti e pannelli possono coprire le barre: sulla stessa schermata l'ingresso resta quello.
@@ -264,9 +265,19 @@ class BlockerService : AccessibilityService() {
                 return true
             }
             val screen = Screen(id, entry ?: before?.entry ?: Entry.OTHER)
-            if (screen.entry != Entry.LINK && screen != candidate) {
+            val time = SystemClock.elapsedRealtime()
+            if (screen != candidate) {
+                candidate?.let { Log.i(TAG, "CAMBIO ${it.entry}->${screen.entry} dopo ${time - candidateSince} ms") }
                 candidate = screen
-                scheduleCheck(BlockerConfig.ENTRY_CONFIRM_MS)
+                candidateSince = time
+            }
+            val wait = when (screen.entry) {
+                Entry.LINK -> 0L
+                Entry.TAB -> BlockerConfig.ENTRY_CONFIRM_MS
+                Entry.OTHER -> BlockerConfig.OTHER_CONFIRM_MS
+            }
+            if (time - candidateSince < wait) {
+                scheduleCheck(BlockerConfig.CHECK_DELAY_MS)
                 return false
             }
             candidate = null
@@ -331,11 +342,21 @@ class BlockerService : AccessibilityService() {
     }
 
     private fun hasBackArrow(toolbar: AccessibilityNodeInfo): Boolean =
+        hasImageButton(toolbar) || (toolbar.refresh() && hasImageButton(toolbar))
+
+    private fun hasImageButton(toolbar: AccessibilityNodeInfo): Boolean =
         (0 until toolbar.childCount).any { toolbar.getChild(it)?.className == ImageButton::class.java.name }
 
     private fun hasSelectedTab(node: AccessibilityNodeInfo, tab: String, depth: Int): Boolean {
         if (depth > MAX_TAB_DEPTH) return false
-        if (node.isSelected && node.contentDescription?.toString() == tab) return true
+        if (node.contentDescription?.toString() == tab) {
+            if (node.isSelected) return true
+            // Android può restituire una copia vecchia della scheda: prima di dire di no si rilegge.
+            if (node.refresh() && node.isSelected) {
+                Log.i(TAG, "SCHEDA riletta: era una copia vecchia")
+                return true
+            }
+        }
         return (0 until node.childCount).any { i ->
             node.getChild(i)?.let { hasSelectedTab(it, tab, depth + 1) } == true
         }
