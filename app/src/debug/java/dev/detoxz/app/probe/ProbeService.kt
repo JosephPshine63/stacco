@@ -13,6 +13,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.content.ContextCompat
 import dev.detoxz.app.BlockerConfig
+import dev.detoxz.app.WebAddress
 
 /**
  * Sonda di debug: registra i viewIdResourceName presenti a schermo.
@@ -45,9 +46,9 @@ class ProbeService : AccessibilityService() {
             ContextCompat.RECEIVER_EXPORTED,
         )
         serviceInfo = serviceInfo.apply {
-            packageNames = BlockerConfig.targets.map { it.packageName }.toTypedArray()
+            packageNames = (BlockerConfig.targets.map { it.packageName } + BlockerConfig.chrome.packageName).toTypedArray()
         }
-        Log.i(TAG, "SONDA attiva su ${BlockerConfig.targets.map { it.packageName }}")
+        Log.i(TAG, "SONDA attiva su ${serviceInfo.packageNames.toList()}")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -102,8 +103,25 @@ class ProbeService : AccessibilityService() {
     private fun logSnapshot() {
         val root = rootInActiveWindow
         Log.i(TAG, "FOTO inizio ${root?.packageName}")
-        root?.let { logNode(it, 0) }
+        if (root?.packageName == BlockerConfig.chrome.packageName) logAddressBar(root) else root?.let { logNode(it, 0) }
         Log.i(TAG, "FOTO fine")
+    }
+
+    /** Della barra scrive solo dei si'/no: mai l'indirizzo o le parole cercate. */
+    private fun logAddressBar(root: AccessibilityNodeInfo) {
+        val bars = root.findAccessibilityNodeInfosByViewId(BlockerConfig.chrome.fullAddressBarId)
+        Log.i(TAG, "BARRA trovate=${bars.size}")
+        bars.forEach { bar ->
+            val text = bar.text?.toString().orEmpty()
+            val address = WebAddress.parse(text)
+            Log.i(
+                TAG,
+                "BARRA vis=${bar.isVisibleToUser} scrivendo=${bar.isFocused} lunghezza=${text.length} " +
+                    "https=${text.startsWith("https://")} indirizzo=${address.host != null} percorso=${address.path.size} " +
+                    "video=${address.videoTarget()?.settingsKey} ricerca=${address.search != null} " +
+                    "prova=${address.searchesFor("meteo roma")}",
+            )
+        }
     }
 
     private fun logNode(node: AccessibilityNodeInfo, depth: Int) {

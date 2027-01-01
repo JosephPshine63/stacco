@@ -25,6 +25,10 @@ object BlockerConfig {
         val sectionTabId: String? = null,
         /** Presente solo sull'elemento aperto da una chat, finché non si scorre. */
         val linkMarkerId: String? = null,
+        /** Nel browser: sito, prima parte del percorso dei video e seconda parte, dopo un nome utente. */
+        val webHost: String? = null,
+        val webSections: Set<String> = emptySet(),
+        val webNested: Set<String> = emptySet(),
     ) {
         val fullMarkerIds: List<String> = markers.map { "$packageName:id/$it" }
         val fullPageId: String? = pageId?.let { "$packageName:id/$it" }
@@ -45,6 +49,8 @@ object BlockerConfig {
         tabBarId = "pivot_bar",
         sectionTab = "Shorts",
         toolbarId = "toolbar",
+        webHost = "youtube.com",
+        webSections = setOf("shorts"),
     )
 
     // Verificato su Instagram 461.
@@ -56,6 +62,9 @@ object BlockerConfig {
         pagerId = "clips_viewer_view_pager",
         sectionTabId = "clips_tab",
         linkMarkerId = "reply_bar_container",
+        webHost = "instagram.com",
+        webSections = setOf("reel", "reels"),
+        webNested = setOf("reel"),
     )
 
     // Marcatori ancora da rilevare con la sonda: finché mancano, l'app viene osservata e mai bloccata.
@@ -69,6 +78,13 @@ object BlockerConfig {
         settingsKey = "facebook_reels",
         markers = emptyList(),
     )
+
+    data class Browser(val packageName: String, val addressBarId: String) {
+        val fullAddressBarId: String = "$packageName:id/$addressBarId"
+    }
+
+    // Da verificare sul telefono: finché non lo è, la barra viene letta solo dalla sonda.
+    val chrome = Browser(packageName = "com.android.chrome", addressBarId = "url_bar")
 
     val targets: List<Target> = listOf(youtube, instagram, tiktok, facebook)
 
