@@ -75,6 +75,9 @@ object BlockerConfig {
     /** App da bloccare: solo quelle con marcatori già validati. */
     val blockedTargets: List<Target> = targets.filter { it.markers.isNotEmpty() }
 
+    /** App che il Focus non propone mai: servono per uscirne. Launcher e telefono si ricavano dal sistema. */
+    val neverInFocus: Set<String> = setOf("com.android.settings")
+
     /** Attesa tra un evento e il controllo dello schermo: raggruppa gli eventi ravvicinati. */
     const val CHECK_DELAY_MS = 100L
 
@@ -90,6 +93,9 @@ object BlockerConfig {
     /** Dopo la pausa: attesa tra una verifica e l'altra che l'app sia tornata davanti, e tentativi. */
     const val PAUSE_RETURN_MS = 200L
     const val PAUSE_RETURN_TRIES = 10
+
+    /** Tempo lasciato alla pagina del Focus per coprire l'app, prima di riprovare. */
+    const val FOCUS_RETRY_MS = 1000L
 
     fun forPackage(packageName: CharSequence?): Target? =
         targets.firstOrNull { it.packageName == packageName?.toString() }

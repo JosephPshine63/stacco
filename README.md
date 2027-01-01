@@ -16,6 +16,7 @@ YouTube and Instagram have separate settings and separate daily counts.
 - **Videos from friends**: a Short opened from a link, or a Reel opened from an Instagram chat, stays visible, followed by 2 more (adjustable from 0 to 10). It does not use up the daily limit.
 - **Block the section**: always closes the Shorts or Reels tab, whatever the choice above.
 - **Pause to reflect**: before a video you are allowed to watch, a page asks why you opened it. It lasts 5 seconds (adjustable from 3 to 15, or off). If you leave, the video does not count towards the limit.
+- **Focus**: choose any installed apps and keep them closed for 15 minutes to 4 hours. Ending early takes a 10-second wait. Phone, Settings and the launcher are never in the list.
 
 ## Install
 
@@ -139,13 +140,13 @@ To update, install the new APK over the old one: your settings are kept. Each re
 
 ## How it works
 
-Stacco is an accessibility service limited to the YouTube and Instagram apps. It recognises the Shorts and Reels players from the identifiers of the on-screen elements and presses Back for you. It does not modify either app.
+Stacco is an accessibility service limited to the YouTube and Instagram apps, plus the ones you choose while Focus is active. It recognises the Shorts and Reels players from the identifiers of the on-screen elements and presses Back for you. It does not modify either app.
 
 These identifiers can change when the apps are updated. They are all in [`BlockerConfig.kt`](app/src/main/java/dev/detoxz/app/BlockerConfig.kt). Last checked with YouTube 21.51.370 and Instagram 461 on Android 15, in Italian.
 
 ### Privacy
 
-Android warns that an accessibility service can read the screen. Stacco only looks at element identifiers and at which tab is selected. It has no internet permission, and your choices and the daily count stay on the phone.
+Android warns that an accessibility service can read the screen. Stacco only looks at element identifiers, at which tab is selected and, during Focus, at which of your chosen apps is open. It has no internet permission, and your choices and the daily count stay on the phone.
 
 ### Verify the APK
 

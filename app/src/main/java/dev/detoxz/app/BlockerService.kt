@@ -1,6 +1,7 @@
 package dev.detoxz.app
 
 import android.accessibilityservice.AccessibilityService
+import android.content.SharedPreferences
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
@@ -16,26 +17,58 @@ class BlockerService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var checkPending = false
     private lateinit var watches: Map<String, Watch>
+    private lateinit var focus: FocusSettings
+    private var observed: Set<String> = emptySet()
+
+    /** Il Focus può partire o finire mentre il servizio è già attivo. */
+    private val focusChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        observePackages()
+        scheduleCheck(BlockerConfig.CHECK_DELAY_MS)
+    }
 
     private val check = Runnable {
         checkPending = false
         val root = rootInActiveWindow
         // Senza una finestra leggibile non si sa dove siamo: meglio non cambiare nulla.
-        if (root != null) watchFor(root.packageName)?.checkScreen(root)
+        val name = root?.packageName?.toString()
+        when {
+            root == null || name == null -> Unit
+            focus.session.blocks(name, System.currentTimeMillis()) -> coverApp(name)
+            else -> watchFor(name)?.checkScreen(root)
+        }
     }
 
     override fun onCreate() {
         super.onCreate()
         watches = BlockerConfig.blockedTargets.associate { it.packageName to Watch(it) }
+        focus = FocusSettings(this)
     }
 
     override fun onServiceConnected() {
-        serviceInfo = serviceInfo.apply { packageNames = watches.keys.toTypedArray() }
+        observed = emptySet()
+        observePackages()
+        focus.observe(focusChanged)
         Log.i(TAG, "BLOCCO attivo su ${watches.keys}")
         scheduleCheck(BlockerConfig.CHECK_DELAY_MS)
     }
 
+    /** Le app del Focus si osservano solo mentre è in corso. */
+    private fun observePackages() {
+        val session = focus.session
+        val wanted = if (session.isActive(System.currentTimeMillis())) watches.keys + session.apps else watches.keys
+        if (wanted == observed) return
+        serviceInfo = (serviceInfo ?: return).apply { packageNames = wanted.toTypedArray() }
+        observed = wanted
+    }
+
+    private fun coverApp(packageName: String) {
+        Log.i(TAG, "FOCUS app coperta")
+        FocusActivity.show(this, packageName)
+        scheduleCheck(BlockerConfig.FOCUS_RETRY_MS)
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        observePackages()
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             watchFor(event.packageName)?.onScrolled(event)
         } else if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
@@ -48,6 +81,7 @@ class BlockerService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        focus.stopObserving(focusChanged)
         super.onDestroy()
     }
 

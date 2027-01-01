@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,6 +102,8 @@ data class HomeState(
 @Composable
 fun HomeScreen(
     state: HomeState,
+    focus: FocusState,
+    onOpenFocus: () -> Unit,
     onOpenAccessibility: () -> Unit,
     onAppChange: (AppChoice) -> Unit,
     onModeChange: (ShortsMode) -> Unit,
@@ -120,6 +123,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Header(state.serviceOn, onOpenAccessibility)
+            Panel { FocusRow(focus, onOpenFocus) }
             AppPicker(state.app, onAppChange)
             Hero(state, onOpenAccessibility)
             ModeList(state, onModeChange, onLimitChange)
@@ -153,6 +157,29 @@ private fun Header(serviceOn: Boolean, onManage: () -> Unit) {
                 Text(stringResource(R.string.status_on), color = MaterialTheme.colorScheme.tertiary)
             }
         }
+    }
+}
+
+@Composable
+private fun FocusRow(focus: FocusState, onOpen: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onOpen)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TitleAndDetail(
+            stringResource(R.string.focus_title),
+            if (focus.until != null) {
+                stringResource(R.string.focus_until, focus.until)
+            } else {
+                stringResource(R.string.focus_detail)
+            },
+            Modifier.weight(1f),
+        )
+        Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.headlineSmall)
     }
 }
 
@@ -421,7 +448,7 @@ private fun SwitchRow(
 }
 
 @Composable
-private fun Stepper(
+internal fun Stepper(
     value: Int,
     range: IntRange,
     label: String,
@@ -463,7 +490,7 @@ private fun TitleAndDetail(title: String, detail: String, modifier: Modifier = M
 }
 
 @Composable
-private fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun Panel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),

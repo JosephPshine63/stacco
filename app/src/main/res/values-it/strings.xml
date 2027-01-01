@@ -2,7 +2,7 @@
 <!-- La forma "many" in italiano serve solo dai milioni in su: qui non capita mai. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingQuantity">
     <string name="blocker_label">Stacco Blocco</string>
-    <string name="blocker_description">Riconosce gli Shorts di YouTube e i Reels di Instagram e torna indietro. Controlla gli identificativi degli elementi a schermo e quale scheda è selezionata: non salva e non invia nulla di ciò che vedi.</string>
+    <string name="blocker_description">Riconosce gli Shorts di YouTube e i Reels di Instagram e torna indietro. Controlla gli identificativi degli elementi a schermo e quale scheda è selezionata. Durante il Focus copre anche le app che hai scelto. Non salva e non invia nulla di ciò che vedi.</string>
     <string name="status_on">Protezione attiva</string>
     <string name="status_off_detail">Attiva «Stacco Blocco» nelle impostazioni di accessibilità, senza la scorciatoia.</string>
     <string name="status_enable">Attiva la protezione</string>
@@ -58,5 +58,29 @@
     <string name="pause_question_reels">Perché hai aperto i Reels?</string>
     <string name="pause_hint">Prenditi un momento per pensarci. Il video parte alla fine del conto alla rovescia.</string>
     <string name="pause_exit">Esci</string>
-    <string name="privacy">Stacco riconosce le schermate e le schede Shorts e Reels. Non salva e non invia nulla di ciò che vedi. Le tue scelte restano sul telefono.</string>
+    <string name="focus_detail">Scegli quali app tenere chiuse e per quanto tempo.</string>
+    <string name="focus_until">Attivo fino alle %1$s.</string>
+    <string name="focus_close">Chiudi</string>
+    <string name="focus_start">Avvia Focus</string>
+    <string name="focus_search">Cerca app</string>
+    <string name="focus_less">Accorcia il Focus</string>
+    <string name="focus_more">Allunga il Focus</string>
+    <string name="focus_service_off">La protezione è spenta: le app non vengono bloccate.</string>
+    <string name="focus_stop">Termina prima</string>
+    <string name="focus_stop_now">Termina adesso</string>
+    <string name="focus_blocked_title">%1$s è chiusa durante il Focus</string>
+    <string name="focus_home">Vai alla Home</string>
+    <plurals name="focus_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minuti</item>
+    </plurals>
+    <plurals name="focus_apps">
+        <item quantity="one">%d app scelta</item>
+        <item quantity="other">%d app scelte</item>
+    </plurals>
+    <plurals name="focus_stop_wait">
+        <item quantity="one">Aspetta %d secondo</item>
+        <item quantity="other">Aspetta %d secondi</item>
+    </plurals>
+    <string name="privacy">Stacco riconosce le schermate e le schede Shorts e Reels. Durante il Focus controlla anche quando apri una delle app che hai scelto. Non salva e non invia nulla di ciò che vedi. Le tue scelte restano sul telefono.</string>
 </resources>

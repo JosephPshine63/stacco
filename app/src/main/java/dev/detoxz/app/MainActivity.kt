@@ -20,6 +20,9 @@ class MainActivity : ComponentActivity() {
     private var app = AppChoice.YOUTUBE
     private val settings: BlockerSettings get() = allSettings.getValue(app)
     private var state by mutableStateOf(HomeState())
+    private lateinit var focus: FocusSettings
+    private var focusState by mutableStateOf(FocusState())
+    private var focusOpen by mutableStateOf(false)
     private val handler = Handler(Looper.getMainLooper())
 
     /** Il servizio può collegarsi e il conteggio può cambiare mentre la schermata è aperta. */
@@ -34,12 +37,33 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         allSettings = AppChoice.entries.associateWith { BlockerSettings(this, it.target) }
+        focus = FocusSettings(this)
+        focusOpen = savedInstanceState?.getBoolean(FOCUS) == true
+        refresh()
         savedInstanceState?.getString(APP)?.let { app = AppChoice.valueOf(it) }
         setContent {
             DetoxzTheme {
+                val openAccessibility = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                if (focusOpen) {
+                    FocusScreen(
+                        state = focusState,
+                        onBack = { focusOpen = false },
+                        onOpenAccessibility = openAccessibility,
+                        onAppChange = { name, on ->
+                            focus.apps = if (on) focus.apps + name else focus.apps - name
+                            refresh()
+                        },
+                        onStepsChange = { focus.steps = it; refresh() },
+                        onStart = { focus.start(System.currentTimeMillis()); refresh() },
+                        onStop = { focus.stop(); refresh() },
+                    )
+                    return@DetoxzTheme
+                }
                 HomeScreen(
                     state = state,
-                    onOpenAccessibility = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+                    focus = focusState,
+                    onOpenFocus = { focusOpen = true },
+                    onOpenAccessibility = openAccessibility,
                     onAppChange = { app = it; refresh() },
                     onModeChange = { settings.mode = it; refresh() },
                     onLimitChange = { settings.limit = it; refresh() },
@@ -56,6 +80,7 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(APP, app.name)
+        outState.putBoolean(FOCUS, focusOpen)
     }
 
     override fun onResume() {
@@ -69,9 +94,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refresh() {
+        val serviceOn = isBlockerEnabled()
+        val session = focus.session
+        focusState = FocusState(
+            serviceOn = serviceOn,
+            apps = session.apps,
+            steps = focus.steps,
+            until = if (session.isActive(System.currentTimeMillis())) clockTime(this, session.endsAt) else null,
+        )
         state = HomeState(
             app = app,
-            serviceOn = isBlockerEnabled(),
+            serviceOn = serviceOn,
             mode = settings.mode,
             limit = settings.limit,
             seenToday = settings.seenToday,
@@ -94,5 +127,6 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val REFRESH_MS = 1000L
         const val APP = "app"
+        const val FOCUS = "focus"
     }
 }
