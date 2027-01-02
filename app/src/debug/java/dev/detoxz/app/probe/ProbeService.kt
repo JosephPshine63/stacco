@@ -1,6 +1,7 @@
 package dev.detoxz.app.probe
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -27,6 +28,7 @@ class ProbeService : AccessibilityService() {
     private var lastIds: Set<String> = emptySet()
     private var lastMarkers: String? = null
     private var lastPages: String? = null
+    private val browserEvents = sortedMapOf<String, Int>()
 
     private val scan = Runnable {
         scanPending = false
@@ -46,12 +48,16 @@ class ProbeService : AccessibilityService() {
             ContextCompat.RECEIVER_EXPORTED,
         )
         serviceInfo = serviceInfo.apply {
+            flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             packageNames = (BlockerConfig.targets.map { it.packageName } + BlockerConfig.chrome.packageName).toTypedArray()
         }
         Log.i(TAG, "SONDA attiva su ${serviceInfo.packageNames.toList()}")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        if (event.packageName == BlockerConfig.chrome.packageName) {
+            browserEvents.merge(AccessibilityEvent.eventTypeToString(event.eventType), 1, Int::plus)
+        }
         logSignals(event)
         if (scanPending) return
         scanPending = true
@@ -103,7 +109,15 @@ class ProbeService : AccessibilityService() {
     private fun logSnapshot() {
         val root = rootInActiveWindow
         Log.i(TAG, "FOTO inizio ${root?.packageName}")
-        if (root?.packageName == BlockerConfig.chrome.packageName) logAddressBar(root) else root?.let { logNode(it, 0) }
+        windows.forEach { window ->
+            Log.i(
+                TAG,
+                "VISTA tipo=${window.type} attiva=${window.isActive} fuoco=${window.isFocused} app=${window.root?.packageName}",
+            )
+        }
+        Log.i(TAG, "EVENTI browser $browserEvents")
+        val browser = windows.mapNotNull { it.root }.firstOrNull { it.packageName == BlockerConfig.chrome.packageName }
+        if (browser != null) { logAddressBar(browser); logWebPage(browser) } else root?.takeIf { BlockerConfig.forPackage(it.packageName) != null }?.let { logNode(it, 0) }
         Log.i(TAG, "FOTO fine")
     }
 
@@ -119,9 +133,36 @@ class ProbeService : AccessibilityService() {
                 "BARRA vis=${bar.isVisibleToUser} scrivendo=${bar.isFocused} lunghezza=${text.length} " +
                     "https=${text.startsWith("https://")} indirizzo=${address.host != null} percorso=${address.path.size} " +
                     "video=${address.videoTarget()?.settingsKey} ricerca=${address.search != null} " +
-                    "prova=${address.searchesFor("meteo roma")}",
+                    "prova=${address.searchesFor("meteo roma")} consenso=${address.host?.startsWith("consent.")} " +
+                    "pos=${Rect().also(bar::getBoundsInScreen).toShortString()}",
             )
         }
+    }
+
+    /** Della pagina scrive se il titolo contiene le parole di prova e i nomi tecnici: mai i testi. */
+    private fun logWebPage(root: AccessibilityNodeInfo) {
+        val queue = ArrayDeque(listOf(root))
+        val ids = sortedSetOf<String>()
+        var nodes = 0
+        var shortLinks = 0
+        while (queue.isNotEmpty() && nodes < MAX_WEB_NODES) {
+            val node = queue.removeFirst()
+            nodes++
+            if (node.className == "android.webkit.WebView") {
+                val title = "${node.text ?: ""} ${node.contentDescription ?: ""}".trim()
+                Log.i(
+                    TAG,
+                    "PAGINA titolo=${title.length} prova=${title.contains("meteo roma", ignoreCase = true)} " +
+                        "youtube=${title.contains("YouTube")} shorts=${title.contains("shorts", ignoreCase = true)} " +
+                        "figli=${node.childCount} extra=${node.extras.keySet()}",
+                )
+            }
+            val link = node.extras.getCharSequence("AccessibilityNodeInfo.targetUrl")
+            if (link?.contains("/shorts/") == true) shortLinks++
+            node.viewIdResourceName?.takeIf(WEB_VIDEO::containsMatchIn)?.let(ids::add)
+            for (i in 0 until node.childCount) node.getChild(i)?.let(queue::add)
+        }
+        Log.i(TAG, "PAGINA nodi=$nodes linkShorts=$shortLinks nomi=${ids.take(20)}")
     }
 
     private fun logNode(node: AccessibilityNodeInfo, depth: Int) {
@@ -188,7 +229,9 @@ class ProbeService : AccessibilityService() {
         const val TAG = "DetoxzProbe"
         const val SCAN_INTERVAL_MS = 250L
         const val MAX_DEPTH = 80
+        const val MAX_WEB_NODES = 1500
         const val ACTION_SNAPSHOT = "dev.detoxz.app.FOTO"
+        val WEB_VIDEO = Regex("short|reel|player", RegexOption.IGNORE_CASE)
         val REEL = Regex("\\breels?\\b", RegexOption.IGNORE_CASE)
         val UNREAD = Regex("non lett|unread|nuovi messaggi|new message", RegexOption.IGNORE_CASE)
     }
